@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+@theme {
+  --font-sans: 'Montserrat', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Brand colors based on Emerald */
+  --color-primary-50: #ecfdf5;
+  --color-primary-100: #d1fae5;
+  --color-primary-200: #a7f3d0;
+  --color-primary-300: #6ee7b7;
+  --color-primary-400: #34d399;
+  --color-primary-500: #10b981;
+  --color-primary-600: #059669; /* Primary brand color */
+  --color-primary-700: #047857;
+  --color-primary-800: #065f46;
+  --color-primary-900: #064e3b;
+  --color-primary-950: #022c22;
+}
+
+/* Ensure all Ant Design components use Montserrat font */
+[class^="ant-"], [class*=" ant-"] {
+  font-family: 'Montserrat', sans-serif !important;
+}
+
+/* Custom overrides for select option selected states and table checked rows */
+.ant-select-item-option-selected {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  font-weight: 600 !important;
+}
+
+.ant-select-item-option-active {
+  background-color: #f9fafb !important;
+}
+
+.ant-table-row-selected > td {
+  background-color: #ecfdf5 !important;
+}
+
+.ant-table-row-selected:hover > td {
+  background-color: #d1fae5 !important;
+}
+
+.dashed-modal .ant-modal-content {
+  border-radius: 20px !important;
+  border: 1px dashed #cbd5e1 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Custom scrollbar globally for modern look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Firefox scrollbar support */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+/* Hide scrollbar completely but allow scrolling */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Ant Design Table scrollbar optimization */
+.ant-table-body::-webkit-scrollbar,
+.ant-table-content::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.ant-table-body::-webkit-scrollbar-track,
+.ant-table-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ant-table-body::-webkit-scrollbar-thumb,
+.ant-table-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.ant-table-body::-webkit-scrollbar-thumb:hover,
+.ant-table-content::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Custom Table border styles matching slate-200 for premium design */
+.premium-table .ant-table {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+.premium-table .ant-table-thead > tr > th {
+  border-bottom: 1px solid #e2e8f0 !important;
+  border-inline-end: 1px solid #e2e8f0 !important;
+  background-color: #f8fafc !important;
+}
+
+.premium-table .ant-table-thead > tr > th:last-child {
+  border-inline-end: none !important;
+}
+
+.premium-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid #e2e8f0 !important;
+  border-inline-end: 1px solid #e2e8f0 !important;
+}
+
+.premium-table .ant-table-tbody > tr > td:last-child {
+  border-inline-end: none !important;
+}
+
+.premium-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+.premium-table .ant-table-pagination {
+  margin-top: 20px !important;
+  margin-bottom: 0 !important;
+}

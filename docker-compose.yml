@@ -1,0 +1,32 @@
+﻿services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kiro-pool-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ENV: production
+      DB_FILE: /data/pool.db
+    volumes:
+      - kiro_pool_data:/data
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    container_name: kiro-pool-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  kiro_pool_data:

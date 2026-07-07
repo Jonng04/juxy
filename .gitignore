@@ -1,0 +1,31 @@
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# PyCharm / VSCode / IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database and state files
+pool.db
+pool.db-shm
+pool.db-wal
+temp_kiro_go/
+.gemini/
+brain/
+scratch/
+task.md
+walkthrough.md
+implementation_plan.md

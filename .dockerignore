@@ -1,0 +1,15 @@
+﻿node_modules
+dist
+.git
+.gitignore
+.env
+pool.db
+pool.db-shm
+pool.db-wal
+__pycache__
+*.pyc
+frontend/node_modules
+frontend/dist
+frontend/.env
+frontend/.env.*
+temp_*
