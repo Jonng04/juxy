@@ -23,6 +23,12 @@ const toDisplayName = (value = '') => {
     .replace(/Minimax/g, 'MiniMax');
 };
 
+const providerLabel = (provider = 'kiro') => {
+  if (provider === 'codex') return 'Codex';
+  if (provider === 'antigravity') return 'Antigravity';
+  return 'Kiro';
+};
+
 export default function Models() {
   const { models, loading, submitting, loadModels, addOrUpdateModel, deleteModel, toggleModelActive, resetModels, syncModels, testModel } = useModelStore();
   const [form] = Form.useForm();
@@ -35,6 +41,7 @@ export default function Models() {
   const modelIdWatch = Form.useWatch('id', form);
   const targetWatch = Form.useWatch('targetModelId', form);
   const providerWatch = Form.useWatch('provider', form);
+  const modelKindWatch = Form.useWatch('modelKind', form) || 'fake';
 
   useEffect(() => {
     loadModels();
@@ -42,24 +49,29 @@ export default function Models() {
 
   const handleFinish = async (values: any) => {
     const finalTarget = (values.targetModelId || '').trim();
+    const modelKind = values.modelKind || 'fake';
     if (!finalTarget) {
       message.warning('Chọn hoặc nhập Target Model ID trước đã.');
       return;
     }
 
-    const testRes = await testModel(values.provider || 'kiro', finalTarget);
-    if (!testRes.success) {
-      message.error(`Model backend không chạy được: ${testRes.error || 'Unknown error'}`);
-      return;
+    if (modelKind === 'real') {
+      const testRes = await testModel(values.provider || 'kiro', finalTarget);
+      if (!testRes.success) {
+        message.error(`Real model chưa test được: ${testRes.error || 'Unknown error'}`);
+        return;
+      }
     }
 
+    const payload = { ...values };
+    delete payload.modelKind;
     const res = await addOrUpdateModel({
-      ...values,
+      ...payload,
       targetModelId: finalTarget,
       source: values.source || 'custom',
     });
     if (res.success) {
-      message.success('Cấu hình model thành công!');
+      message.success(modelKind === 'real' ? 'Đã lưu real custom model!' : 'Đã lưu fake model alias!');
       form.resetFields();
       setManualTargetInput('');
       setIsModalOpen(false);
@@ -171,12 +183,13 @@ export default function Models() {
   };
 
   const targetModelOptions = models
-    .filter((model) => model.provider === 'kiro' || model.provider === 'anthropic' || model.provider === 'codex' || model.provider === 'antigravity')
+    .filter((model) => model.provider === 'kiro' || model.provider === 'codex' || model.provider === 'antigravity')
     .map((model) => ({
       value: model.targetModelId,
-      label: `${model.targetModelId} (${model.displayName})`
+      provider: model.provider || 'kiro',
+      label: `${model.targetModelId} · ${providerLabel(model.provider)} (${model.displayName})`
     }))
-    .filter((option, index, arr) => arr.findIndex((item) => item.value === option.value) === index);
+    .filter((option, index, arr) => arr.findIndex((item) => item.value === option.value && item.provider === option.provider) === index);
 
   const renderModelCard = (model: any) => {
     const isCustom = model.source === 'custom';
@@ -210,7 +223,7 @@ export default function Models() {
              </div>
              
              <div className="flex items-center justify-between px-1">
-                <span className="text-xs text-slate-500 font-medium flex items-center gap-1.5"><Icon icon="solar:route-line-duotone" /> Provider / Route</span>
+                <span className="text-xs text-slate-500 font-medium flex items-center gap-1.5"><Icon icon="solar:route-line-duotone" /> Provider</span>
                 <span className={`inline-flex items-center justify-center text-[10px] tracking-wider font-bold uppercase px-2 py-0.5 rounded-md border ${
                   model.provider === 'codex' ? 'bg-blue-50 text-blue-700 border-blue-200' : 
                   model.provider === 'anthropic' ? 'bg-orange-50 text-orange-700 border-orange-200' : 
@@ -334,9 +347,58 @@ export default function Models() {
             form={form}
             layout="vertical"
             onFinish={handleFinish}
-            initialValues={{ provider: 'kiro', targetModelId: 'auto', active: true, source: 'custom' }}
+            initialValues={{ provider: 'kiro', modelKind: 'fake', targetModelId: 'auto', active: true, source: 'custom' }}
             className="space-y-3"
           >
+            <Form.Item name="modelKind" hidden>
+              <Input />
+            </Form.Item>
+
+            <div className="mb-4">
+              <div className="mb-2 text-sm font-semibold text-slate-700">Loại cấu hình</div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    value: 'fake',
+                    title: 'Fake alias',
+                    icon: 'solar:magic-stick-3-bold-duotone',
+                    text: 'Tạo tên model giả hoặc đổi tên hiển thị. Lưu không cần test.',
+                    color: 'amber',
+                  },
+                  {
+                    value: 'real',
+                    title: 'Real custom',
+                    icon: 'solar:verified-check-bold-duotone',
+                    text: 'Target chạy thật nhưng provider không trả trong danh sách. Lưu sẽ test trước.',
+                    color: 'emerald',
+                  },
+                ].map((item) => {
+                  const active = modelKindWatch === item.value;
+                  const activeClass = item.color === 'emerald'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 shadow-sm shadow-emerald-100'
+                    : 'border-amber-300 bg-amber-50 text-amber-800 shadow-sm shadow-amber-100';
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => form.setFieldsValue({ modelKind: item.value })}
+                      className={`group rounded-2xl border border-dashed p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${active ? activeClass : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${active ? 'border-white/70 bg-white/70' : 'border-slate-100 bg-slate-50'}`}>
+                          <Icon icon={item.icon} className="text-2xl" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-slate-900">{item.title}</span>
+                          <span className="mt-1 block text-xs leading-relaxed opacity-80">{item.text}</span>
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-4 mb-4">
               <Form.Item
                 name="provider"
@@ -347,10 +409,9 @@ export default function Models() {
                 <Select
                   className="[&_.ant-select-selector]:rounded-lg!"
                   options={[
-                    { value: 'kiro', label: 'Kiro (AWS)' },
-                    { value: 'anthropic', label: 'Anthropic API' },
-                    { value: 'codex', label: 'Codex (OpenAI)' },
-                    { value: 'antigravity', label: 'Antigravity (Google)' },
+                    { value: 'kiro', label: 'Kiro' },
+                    { value: 'codex', label: 'Codex' },
+                    { value: 'antigravity', label: 'Antigravity' },
                   ]}
                 />
               </Form.Item>
@@ -390,7 +451,13 @@ export default function Models() {
                     allowClear
                     options={targetModelOptions}
                     placeholder="Chọn target model thực tế từ các Providers..."
-                    onChange={(val) => form.setFieldsValue({ targetModelId: val })}
+                    onChange={(val, option) => {
+                      const selected = (Array.isArray(option) ? option[0] : option) as any;
+                      form.setFieldsValue({
+                        targetModelId: val,
+                        provider: selected?.provider || form.getFieldValue('provider') || 'kiro',
+                      });
+                    }}
                   />
                   <Tooltip title="Test target đang chọn / đang nhập">
                     <Button
@@ -453,7 +520,7 @@ export default function Models() {
                 </div>
                 {modelIdWatch && (
                   <div className="flex justify-between items-center">
-                    <span>9Router Model ID:</span>
+                    <span>Model ID:</span>
                     <span className="font-mono font-bold px-2 py-0.5 bg-slate-800 text-white rounded">{modelIdWatch}</span>
                   </div>
                 )}

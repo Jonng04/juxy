@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, Request, HTTPException
+from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import JSONResponse
 
 from core.models_db import models, custom_models, save_models, save_custom_models, merge_catalog_models, normalize_custom_model
@@ -76,6 +76,8 @@ async def add_or_update_model(request: Request):
             save_models(models)
 
         return {"success": True}
+    except HTTPException:
+        raise
     except Exception as e:
         return JSONResponse(status_code=500, content={"success": False, "error": str(e)})
 

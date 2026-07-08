@@ -46,15 +46,15 @@ export const useModelStore = create<ModelStore>()((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(modelData)
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        const data = await res.json();
         if (data.success) {
           await get().loadModels();
           return { success: true };
         }
         return { success: false, error: data.error };
       }
-      return { success: false, error: 'Network error' };
+      return { success: false, error: data.error || data.detail || `HTTP ${res.status}` };
     } catch (err) {
       return { success: false, error: err.message };
     } finally {
@@ -152,10 +152,11 @@ export const useModelStore = create<ModelStore>()((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ provider, targetModelId })
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        return await res.json();
+        return data;
       }
-      return { success: false, error: 'Network error' };
+      return { success: false, error: data.error || data.detail || `HTTP ${res.status}` };
     } catch (err) {
       return { success: false, error: err.message };
     }
