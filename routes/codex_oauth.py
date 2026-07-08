@@ -76,6 +76,8 @@ class OAuthFlow:
     interval_seconds: int = 5
     expires_at: float = 0.0
     error_message: Optional[str] = None
+    device_auth_id: Optional[str] = None
+    user_code: Optional[str] = None
 
 
 class _FlowStore:
@@ -216,6 +218,74 @@ async def _exchange_code(flow: OAuthFlow, code: str) -> None:
     await _store.update_status(flow.flow_id, "success")
 
 
+async def _request_device_code() -> dict:
+    url = f"{CODEX_AUTH_BASE}/api/accounts/deviceauth/usercode"
+    async with httpx.AsyncClient(timeout=30) as client:
+        resp = await client.post(url, json={"client_id": CODEX_CLIENT_ID})
+        if resp.status_code >= 400:
+            if resp.status_code == 404:
+                raise Exception("Device code login is not enabled for this Codex server.")
+            raise Exception(f"Device code request failed ({resp.status_code}): {resp.text[:300]}")
+        data = resp.json()
+    user_code = data.get("user_code") or data.get("userCode")
+    device_auth_id = data.get("device_auth_id") or data.get("deviceAuthId")
+    if not user_code or not device_auth_id:
+        raise Exception("Device auth response missing user_code/device_auth_id")
+    return {
+        "verification_url": f"{CODEX_AUTH_BASE}/codex/device",
+        "user_code": user_code,
+        "device_auth_id": device_auth_id,
+        "interval_seconds": int(data.get("interval") or 5),
+        "expires_in_seconds": int(data.get("expires_in") or data.get("expiresIn") or 900),
+    }
+
+
+async def _exchange_device_token(flow: OAuthFlow) -> bool:
+    if not flow.device_auth_id or not flow.user_code:
+        raise Exception("Device code flow is not initialized")
+    url = f"{CODEX_AUTH_BASE}/api/accounts/deviceauth/token"
+    payload = {"device_auth_id": flow.device_auth_id, "user_code": flow.user_code}
+    async with httpx.AsyncClient(timeout=30) as client:
+        resp = await client.post(url, json=payload)
+        try:
+            data = resp.json()
+        except Exception:
+            data = {}
+    if resp.status_code in (403, 404):
+        return False
+    if resp.status_code >= 400:
+        error = data.get("error") or data.get("detail") or data.get("message") or ""
+        if "pending" in str(error).lower() or "authorization_pending" in str(error).lower():
+            return False
+        raise Exception(f"Device token exchange failed ({resp.status_code}): {resp.text[:300]}")
+
+    authorization_code = data.get("authorization_code") or data.get("authorizationCode")
+    code_verifier = data.get("code_verifier") or data.get("codeVerifier")
+    if authorization_code:
+        if not code_verifier:
+            raise Exception("Device auth response missing code_verifier")
+        token_flow = OAuthFlow(
+            flow_id=flow.flow_id,
+            code_verifier=code_verifier,
+            expires_at=flow.expires_at,
+        )
+        original_callback_url = globals().get("CALLBACK_URL")
+        try:
+            globals()["CALLBACK_URL"] = f"{CODEX_AUTH_BASE}/deviceauth/callback"
+            await _exchange_code(token_flow, authorization_code)
+        finally:
+            globals()["CALLBACK_URL"] = original_callback_url
+        return True
+
+    await _save_codex_account(
+        access_token=data.get("access_token", ""),
+        refresh_token=data.get("refresh_token", ""),
+        id_token=data.get("id_token", ""),
+    )
+    await _store.update_status(flow.flow_id, "success")
+    return True
+
+
 
 async def _save_codex_account(access_token: str, refresh_token: str, id_token: str) -> dict:
     email = "codex-user@openai.com"
@@ -299,9 +369,42 @@ h2{{color:#dc2626;font-size:1.5rem;margin-bottom:8px;}}p{{color:#6b7280;font-siz
 
 # ── API endpoints ─────────────────────────────────────────────────────────────
 @router.post("/start")
-async def start_oauth():
-    # Browser PKCE flow
+async def start_oauth(req: Request):
+    body = {}
+    try:
+        body = await req.json()
+    except Exception:
+        pass
+    method = str(body.get("method") or body.get("force_method") or "browser").lower()
+
     flow_id = secrets.token_urlsafe(12)
+    expires_at = time.time() + 15 * 60
+
+    if method == "device":
+        try:
+            device = await _request_device_code()
+        except Exception as exc:
+            return JSONResponse(status_code=502, content={"status": "error", "error_message": str(exc)})
+        flow = OAuthFlow(
+            flow_id=flow_id,
+            method="device",
+            device_auth_id=device["device_auth_id"],
+            user_code=device["user_code"],
+            interval_seconds=device["interval_seconds"],
+            expires_at=time.time() + int(device.get("expires_in_seconds") or 900),
+        )
+        await _store.add(flow)
+        return {
+            "flow_id": flow_id,
+            "method": "device",
+            "verification_url": device["verification_url"],
+            "user_code": device["user_code"],
+            "device_auth_id": device["device_auth_id"],
+            "interval_seconds": device["interval_seconds"],
+            "expires_in_seconds": device["expires_in_seconds"],
+        }
+
+    # Browser PKCE flow
     code_verifier, code_challenge = _generate_pkce()
     state_token = secrets.token_urlsafe(16)
     authorization_url = _build_authorization_url(state_token, code_challenge)
@@ -312,7 +415,7 @@ async def start_oauth():
         state_token=state_token,
         code_verifier=code_verifier,
         authorization_url=authorization_url,
-        expires_at=time.time() + 15 * 60,
+        expires_at=expires_at,
     )
     await _store.add(flow)
 
@@ -331,12 +434,22 @@ async def start_oauth():
         "method": "browser",
         "authorization_url": authorization_url,
         "callback_url": CALLBACK_URL,
+        "expires_in_seconds": 900,
     }
 
 
 @router.get("/status")
 async def oauth_status(flow_id: Optional[str] = Query(default=None, alias="flowId")):
     if flow_id:
+        flow = await _store.get(flow_id)
+        if flow and flow.method == "device" and flow.status == "pending":
+            if time.time() > flow.expires_at:
+                await _store.update_status(flow.flow_id, "error", "Device code expired.")
+            else:
+                try:
+                    await _exchange_device_token(flow)
+                except Exception as exc:
+                    await _store.update_status(flow.flow_id, "error", str(exc))
         return await _store.get_flow_status(flow_id)
     return await _store.get_latest_status()
 
@@ -350,7 +463,7 @@ async def complete_oauth(req: Request):
         pass
     flow_id = body.get("flow_id")
     if flow_id:
-        return await _store.get_flow_status(flow_id)
+        return await oauth_status(flow_id)
     return await _store.get_latest_status()
 
 

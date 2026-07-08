@@ -37,8 +37,15 @@ export function CodexOAuthContent({ stage, selectedMethod, setSelectedMethod, lo
             onSelect={() => setSelectedMethod('browser')}
             icon={<Icon icon="solar:global-line-duotone" className="text-2xl" />}
             title="Browser"
-            description="Mở trang đăng nhập OpenAI trong tab mới. Phù hợp cho hầu hết trường hợp."
+            description="Mở trang đăng nhập OpenAI trong tab mới. Có thể dán callback URL nếu cần."
             recommended
+          />
+          <MethodCard
+            selected={selectedMethod === 'device'}
+            onSelect={() => setSelectedMethod('device')}
+            icon={<Icon icon="solar:password-minimalistic-input-line-duotone" className="text-2xl" />}
+            title="Device code"
+            description="Nhập mã xác nhận trên trang OpenAI để cấp quyền và thêm tài khoản Codex."
           />
         </div>
         {loading && (
@@ -92,6 +99,32 @@ export function CodexOAuthContent({ stage, selectedMethod, setSelectedMethod, lo
             </div>
           </div>
         </details>
+      </div>
+    );
+  }
+
+  if (stage === 'device' && flowData) {
+    return (
+      <div className="flex flex-col gap-4 py-0.5">
+        <InlineBanner color="green">
+          <Spin size="small" />
+          <span className="flex-1 font-medium">Đang chờ bạn nhập mã trên OpenAI...</span>
+          {countdown > 0 && <span className="font-mono text-sm font-bold tabular-nums">{formatCountdown(countdown)}</span>}
+        </InlineBanner>
+        <div className="rounded-2xl border border-dashed border-primary-200 bg-primary-50/50 p-4 text-center">
+          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Mã xác nhận</div>
+          <div className="mt-2 select-all font-mono text-3xl font-black tracking-[0.25em] text-slate-900">{flowData.user_code}</div>
+          <p className="mt-3 text-xs leading-relaxed text-slate-500">Nếu tab OpenAI không tự mở, bấm nút bên dưới rồi nhập mã này để cấp quyền Codex.</p>
+        </div>
+        {flowData.verification_url && (
+          <Button
+            type="primary"
+            onClick={() => window.open(flowData.verification_url, '_blank')}
+            className="h-10 rounded-xl border-dashed border-primary-800 bg-primary-900 font-bold shadow-none hover:bg-primary-700!"
+          >
+            Mở trang nhập mã
+          </Button>
+        )}
       </div>
     );
   }

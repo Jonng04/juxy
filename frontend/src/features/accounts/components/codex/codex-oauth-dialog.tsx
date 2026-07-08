@@ -92,9 +92,10 @@ export default function CodexOAuthDialog({ open, onClose, onSuccess }: CodexOAut
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Start OAuth failed');
       setFlowData(data);
-      setStage('browser');
+      setStage(data.method === 'device' ? 'device' : 'browser');
       if (data.authorization_url) window.open(data.authorization_url, '_blank');
-      startPolling(data.flow_id, 2);
+      if (data.verification_url) window.open(data.verification_url, '_blank');
+      startPolling(data.flow_id, data.interval_seconds || 2);
       startCountdown(data.expires_in_seconds || 900);
     } catch (err: unknown) {
       setErrorMsg(getErrorMessage(err));
