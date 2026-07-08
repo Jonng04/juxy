@@ -146,7 +146,7 @@ export default function ApiKeys() {
               <span className="text-slate-400 font-normal">/ {record.limitTokens ? record.limitTokens.toLocaleString() : '∞'}</span>
             </div>
             <div className="flex items-center gap-1 text-slate-600">
-              <Icon icon="solar:calendar-date-bold-duotone" className="text-blue-400 text-sm shrink-0" />
+              <Icon icon="solar:calendar-date-line-duotone" className="text-blue-400 text-sm shrink-0" />
               <span>Daily Tokens:</span>
               <span className="font-semibold text-slate-800">{(record.dailyUsedTokens || 0).toLocaleString()}</span>
               <span className="text-slate-400 font-normal">/ {record.dailyTokenLimit ? record.dailyTokenLimit.toLocaleString() : '∞'}</span>

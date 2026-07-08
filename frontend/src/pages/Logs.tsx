@@ -167,7 +167,7 @@ export default function Logs() {
 
       <Row gutter={[16, 16]}>
         {[
-          { label: "Tổng Request", value: total.toLocaleString(), subLabel: `${Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(totalTokens)} tokens`, icon: "solar:server-square-update-bold-duotone", color: "text-slate-700" },
+          { label: "Tổng Request", value: total.toLocaleString(), subLabel: `${Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(totalTokens)} tokens`, icon: "solar:server-square-update-line-duotone", color: "text-slate-700" },
           { label: "Thành công", value: successCount.toLocaleString(), icon: "solar:check-circle-line-duotone", color: "text-emerald-600" },
           { label: "Lỗi", value: errorCount.toLocaleString(), icon: "solar:close-circle-line-duotone", color: "text-rose-600" },
           { label: "Avg latency", value: `${avgDuration}ms`, icon: "solar:clock-circle-line-duotone", color: "text-indigo-600" },

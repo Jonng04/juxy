@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { Button, message, Tooltip } from "antd";
 import { Icon } from "@iconify/react";
+import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../lib/api";
 
 export default function Footer() {
+  const navigate = useNavigate();
   const [version, setVersion] = useState("1.0.0");
   const [checking, setChecking] = useState(false);
 
@@ -18,18 +20,35 @@ export default function Footer() {
       .catch(() => {});
   }, []);
 
-  const handleCheckUpdate = () => {
+  const handleCheckUpdate = async () => {
     setChecking(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch(`${API_URL}/api/system/version`);
+      const data = await res.json();
+      if (data.current) setVersion(data.current);
+
+      if (data.hasUpdate) {
+        message.success(`Có bản cập nhật ${data.latest}. Đang mở trang cập nhật...`);
+        navigate('/system/update');
+        return;
+      }
+
+      if (data.success) {
+        message.success(`Phiên bản ${data.current || version} đang là phiên bản mới nhất!`);
+      } else {
+        message.warning(data.error || 'Không kiểm tra được phiên bản remote');
+      }
+    } catch (err: any) {
+      message.error(err.message || 'Không kiểm tra được cập nhật');
+    } finally {
       setChecking(false);
-      message.success(`Phiên bản ${version} đang là phiên bản mới nhất!`);
-    }, 1000);
+    }
   };
 
   return (
     <footer className="w-full py-4 px-6 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between text-sm text-slate-500 mt-auto">
       <div className="flex items-center gap-2 mb-2 sm:mb-0">
-        <Icon icon="solar:ghost-smile-bold-duotone" className="text-emerald-500 text-lg" />
+        <Icon icon="solar:ghost-smile-line-duotone" className="text-emerald-500 text-lg" />
         <span className="font-semibold text-slate-700">Kiro Account Pool</span>
         <span className="text-slate-400">© 2026</span>
       </div>

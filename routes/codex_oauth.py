@@ -1,7 +1,3 @@
-"""
-Codex OAuth flow routes - học theo codex-lb oauth service
-Browser flow: PKCE + callback server tại localhost:1455
-"""
 from __future__ import annotations
 
 import asyncio

@@ -7,6 +7,7 @@ export interface Account {
   plan?: string;
   provider?: AccountProvider;
   enabled?: boolean;
+  quotaCooldownUntil?: number;
   banned?: boolean;
   banStatus?: string;
   addedAt?: number | string;
@@ -138,6 +139,7 @@ export interface Model {
   active: boolean;
   provider: string; // 'anthropic', 'openai', 'kiro'
   targetModelId?: string;
+  source?: string;
   targets?: Array<{
     targetModelId: string;
     weight: number;

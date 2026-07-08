@@ -224,7 +224,7 @@ export default function Antigravity() {
             className="inline-flex h-9 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-dashed border-primary-800 bg-primary-900 px-5 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-primary-700"
             onClick={() => setOauthOpen(true)}
           >
-            <Icon icon="solar:add-circle-bold-duotone" className="text-[20px]" />
+            <Icon icon="solar:add-circle-line-duotone" className="text-[20px]" />
             <span>Thêm tài khoản</span>
           </button>
         </div>
@@ -247,6 +247,8 @@ export default function Antigravity() {
             const credit = credits[account.id];
             const disabled = account.enabled === false;
             const isBanned = account.banStatus === 'BANNED';
+            const now = new Date().getTime();
+            const isCooldown = (account.quotaCooldownUntil || 0) * 1000 > now;
 
             return (
               <div
@@ -282,9 +284,11 @@ export default function Antigravity() {
                               ? 'bg-slate-50 text-slate-400 border-slate-200' 
                               : isBanned 
                                 ? 'bg-rose-50 text-rose-600 border-rose-100' 
-                                : 'bg-emerald-50 text-emerald-600 border-emerald-100'
+                                : isCooldown
+                                  ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                  : 'bg-emerald-50 text-emerald-600 border-emerald-100'
                           }`}>
-                            {disabled ? 'Tắt' : isBanned ? 'Banned' : 'Hoạt động'}
+                            {disabled ? 'Tắt' : isBanned ? 'Banned' : isCooldown ? 'Cooldown' : 'Hoạt động'}
                           </span>
                           {/* Plan Badge */}
                           {(credit?.plan || account.plan) && (
@@ -301,7 +305,7 @@ export default function Antigravity() {
                                 : 'bg-amber-50 text-amber-600 border-amber-100'
                           }`}>
                             <Icon
-                              icon={checking ? 'solar:refresh-circle-bold-duotone' : 'solar:clock-circle-line-duotone'}
+                              icon={checking ? 'solar:refresh-circle-line-duotone' : 'solar:clock-circle-line-duotone'}
                               className={checking ? 'animate-spin' : ''}
                             />
                             {checking 
@@ -395,7 +399,7 @@ export default function Antigravity() {
                   {/* Ban/Error message if any */}
                   {account.lastError && (
                     <div className="mt-3 p-3 rounded-xl bg-rose-50/50 border border-rose-100 flex gap-2">
-                      <Icon icon="solar:info-circle-bold-duotone" className="text-rose-500 text-base shrink-0 mt-0.5" />
+                      <Icon icon="solar:info-circle-line-duotone" className="text-rose-500 text-base shrink-0 mt-0.5" />
                       <span className="text-xs text-rose-600 leading-relaxed truncate-2-lines" title={account.lastError}>
                         Lỗi: {account.lastError}
                       </span>

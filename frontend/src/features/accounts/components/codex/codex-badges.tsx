@@ -4,12 +4,31 @@ import type { CreditStatus } from '../../../../types';
 
 export function StatusBadge({ account }: { account: CodexAccount }) {
   const disabled = account.enabled === false;
+  const now = new Date().getTime();
+  const isCooldown = (account.quotaCooldownUntil || 0) * 1000 > now;
+  
+  if (disabled) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold border bg-slate-100 text-slate-500 border-slate-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+        Paused
+      </span>
+    );
+  }
+  
+  if (isCooldown) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+        Cooldown
+      </span>
+    );
+  }
+
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold border ${
-      disabled ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-    }`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${disabled ? 'bg-slate-400' : 'bg-emerald-500'}`} />
-      {disabled ? 'Paused' : 'Active'}
+    <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200">
+      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+      Active
     </span>
   );
 }

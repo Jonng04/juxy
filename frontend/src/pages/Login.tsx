@@ -91,7 +91,7 @@ export default function Login() {
         
         {/* Footer info */}
         <div className="mt-8 text-center text-slate-400 text-xs flex items-center justify-center gap-1.5">
-          <Icon icon="solar:shield-check-bold-duotone" className="text-emerald-500 text-sm" />
+          <Icon icon="solar:shield-check-line-duotone" className="text-emerald-500 text-sm" />
           <span>Hệ thống quản trị nội bộ</span>
         </div>
       </div>

@@ -15,6 +15,16 @@ async def get_check_page():
         html_content = f.read()
     return HTMLResponse(content=html_content, status_code=200)
 
+@router.get("/documents")
+async def get_documents_page():
+    # Read templates/documents.html
+    template_path = os.path.join("templates", "documents.html")
+    if not os.path.exists(template_path):
+        return HTMLResponse("<h1>404 - Template not found</h1>", status_code=404)
+    with open(template_path, "r", encoding="utf-8") as f:
+        html_content = f.read()
+    return HTMLResponse(content=html_content, status_code=200)
+
 @router.post("/api/public/check-key")
 async def check_key(req: Request):
     try:

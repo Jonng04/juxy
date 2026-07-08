@@ -1,29 +1,21 @@
 import { useState, useEffect, useCallback, type ReactNode } from "react";
-import { Card, Form, Input, InputNumber, Switch, Select, message, Row, Col } from "antd";
+import { Card, Form, Input, InputNumber, Switch, message, Row, Col } from "antd";
 import type { FormProps } from "antd";
 import { Icon } from "@iconify/react";
 import { API_URL } from "../lib/api";
 
 interface SettingsData {
-  host?: string;
-  port?: number;
-  proxyURL?: string;
-  requestTimeout?: number;
-  maxRetries?: number;
-  logMaxEntries?: number;
-  logRetentionDays?: number;
-  autoRefreshInterval?: number;
   autoCheckIntervalMinutes?: number;
   codexUsageRefreshEnabled?: boolean;
   codexUsageRefreshIntervalSeconds?: number;
   codexUsageFetchTimeoutSeconds?: number;
   codexUsageFetchMaxRetries?: number;
-  allowOverUsage?: boolean;
-  preferredKiroEndpoint?: string;
-  endpointFallbackEnabled?: boolean;
-  thinkingSuffix?: string;
-  thinkingOutputFormat?: string;
   requireApiKey?: boolean;
+  telegramNotificationsEnabled?: boolean;
+  telegramBotToken?: string;
+  telegramChatId?: string;
+  telegramNotifyErrors?: boolean;
+  telegramNotifyQuota?: boolean;
 }
 
 interface SettingCardProps {
@@ -124,6 +116,26 @@ export default function Settings() {
     }
   };
 
+  const handleTestTelegram = async () => {
+    setSaving(true);
+    try {
+      await form.validateFields(["telegramBotToken", "telegramChatId"]);
+      await fetch(`${API_URL}/api/settings`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form.getFieldsValue()),
+      });
+      const res = await fetch(`${API_URL}/api/settings/telegram/test`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || data.message || "Test Telegram thất bại");
+      message.success(data.message || "Đã gửi Telegram test");
+    } catch (err: any) {
+      message.error(err.message || "Test Telegram thất bại");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-6 w-full">
       <div className="relative overflow-hidden rounded-3xl border-2 border-dashed border-slate-200 bg-white p-5 md:p-6">
@@ -136,7 +148,7 @@ export default function Settings() {
             </div>
             <div>
               <h2 className="m-0 text-2xl font-bold text-slate-900">Cài đặt hệ thống</h2>
-              <p className="m-0 mt-1 text-sm text-slate-500">Proxy, request, Codex, routing, thinking và bảo mật.</p>
+              <p className="m-0 mt-1 text-sm text-slate-500">Auto check, Codex usage, bảo mật và thông báo Telegram.</p>
             </div>
           </div>
 
@@ -153,80 +165,12 @@ export default function Settings() {
       </div>
 
       <Form form={form} layout="vertical" onFinish={handleSave} disabled={loading}>
-        <Row gutter={[16, 16]}>
+        <Row gutter={[20, 20]} align="stretch">
           <Col xs={24} md={12}>
-            <SettingCard icon="solar:server-square-cloud-line-duotone" title="Server" desc="Host và port backend." tone="slate">
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item name="host" label={label("Host")}>
-                    <Input className="font-mono text-sm" placeholder="0.0.0.0" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item name="port" label={label("Port")}>
-                    <InputNumber min={1} max={65535} className="w-full" />
-                  </Form.Item>
-                </Col>
-              </Row>
-            </SettingCard>
-          </Col>
-
-          <Col xs={24} md={12}>
-            <SettingCard icon="solar:planet-line-duotone" title="Proxy mặc định" desc="Proxy dùng chung khi tài khoản không có proxy riêng." tone="emerald">
-              <Form.Item name="proxyURL" label={label("Proxy URL mặc định")}>
-                <Input placeholder="socks5://127.0.0.1:1080 hoặc http://user:pass@host:port" className="font-mono text-sm" />
+            <SettingCard icon="solar:refresh-line-duotone" title="Dashboard & nền" desc="Chu kỳ quét tài khoản nền đang dùng thật." tone="amber">
+              <Form.Item name="autoCheckIntervalMinutes" label={label("Quét tài khoản (phút)")}>
+                <InputNumber min={0} max={1440} style={{ width: "100%" }} placeholder="0 = tắt" />
               </Form.Item>
-            </SettingCard>
-          </Col>
-
-          <Col xs={24} md={12}>
-            <SettingCard icon="solar:clock-circle-line-duotone" title="Requests" desc="Timeout và số lần thử lại khi request lỗi." tone="blue">
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item name="requestTimeout" label={label("Timeout (giây)")}>
-                    <InputNumber min={10} max={300} className="w-full" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item name="maxRetries" label={label("Thử lại")}>
-                    <InputNumber min={0} max={10} className="w-full" />
-                  </Form.Item>
-                </Col>
-              </Row>
-            </SettingCard>
-          </Col>
-
-          <Col xs={24} md={12}>
-            <SettingCard icon="solar:clipboard-list-line-duotone" title="Logs" desc="Dung lượng và thời gian giữ log hệ thống." tone="purple">
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item name="logMaxEntries" label={label("Log tối đa")}>
-                    <InputNumber min={100} max={10000} step={100} className="w-full" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item name="logRetentionDays" label={label("Giữ log (ngày)")}>
-                    <InputNumber min={1} max={90} className="w-full" />
-                  </Form.Item>
-                </Col>
-              </Row>
-            </SettingCard>
-          </Col>
-
-          <Col xs={24} md={12}>
-            <SettingCard icon="solar:refresh-line-duotone" title="Dashboard & nền" desc="Chu kỳ tải lại và quét lỗi nền." tone="amber">
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item name="autoRefreshInterval" label={label("Tải lại (giây)")}>
-                    <InputNumber min={5} max={300} className="w-full" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item name="autoCheckIntervalMinutes" label={label("Quét lỗi (phút)")}>
-                    <InputNumber min={0} max={1440} className="w-full" placeholder="0 = tắt" />
-                  </Form.Item>
-                </Col>
-              </Row>
             </SettingCard>
           </Col>
 
@@ -237,68 +181,60 @@ export default function Settings() {
                 <Row gutter={12}>
                   <Col span={12}>
                     <Form.Item name="codexUsageRefreshIntervalSeconds" label={label("Chu kỳ (giây)")}>
-                      <InputNumber min={15} max={3600} className="w-full" />
+                      <InputNumber min={15} max={3600} style={{ width: "100%" }} />
                     </Form.Item>
                   </Col>
                   <Col span={12}>
                     <Form.Item name="codexUsageFetchTimeoutSeconds" label={label("Fetch timeout")}>
-                      <InputNumber min={3} max={120} className="w-full" />
+                      <InputNumber min={3} max={120} style={{ width: "100%" }} />
                     </Form.Item>
                   </Col>
                   <Col span={12}>
                     <Form.Item name="codexUsageFetchMaxRetries" label={label("Fetch retry")}>
-                      <InputNumber min={0} max={10} className="w-full" />
+                      <InputNumber min={0} max={10} style={{ width: "100%" }} />
                     </Form.Item>
                   </Col>
                 </Row>
               </div>
             </SettingCard>
           </Col>
-
-          <Col xs={24} md={12}>
-            <SettingCard icon="solar:routing-3-line-duotone" title="Routing & usage" desc="Chính sách chọn endpoint và dùng quota." tone="emerald">
-              <div className="space-y-3">
-                <SwitchField name="allowOverUsage" title="Cho phép vượt quota" desc="Lưu cấu hình; enforcement làm ở proxy/provider." />
-                <SwitchField name="endpointFallbackEnabled" title="Fallback endpoint" desc="Tự chuyển endpoint khi endpoint chính lỗi." />
-                <Form.Item name="preferredKiroEndpoint" label={label("Kiro endpoint") }>
-                  <Select
-                    options={[
-                      { label: "Auto", value: "auto" },
-                      { label: "Bedrock", value: "bedrock" },
-                      { label: "Runtime", value: "runtime" },
-                    ]}
-                  />
-                </Form.Item>
-              </div>
-            </SettingCard>
-          </Col>
-
-          <Col xs={24} md={12}>
-            <SettingCard icon="solar:magic-stick-3-line-duotone" title="Thinking mode" desc="Cách bật thinking và định dạng output." tone="purple">
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item name="thinkingSuffix" label={label("Suffix") }>
-                    <Input className="font-mono text-sm" placeholder="-thinking" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item name="thinkingOutputFormat" label={label("Output") }>
-                    <Select
-                      options={[
-                        { label: "Tagged", value: "tagged" },
-                        { label: "Plain", value: "plain" },
-                        { label: "Hidden", value: "hidden" },
-                      ]}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-            </SettingCard>
-          </Col>
-
           <Col xs={24} md={12}>
             <SettingCard icon="solar:shield-keyhole-line-duotone" title="Bảo mật" desc="Bật xác thực API Key cho proxy pool." tone="rose">
               <SwitchField name="requireApiKey" title="Bắt buộc API Key" desc="Chỉ request có key hợp lệ mới được dùng." />
+            </SettingCard>
+          </Col>
+
+
+          <Col xs={24} md={12}>
+            <SettingCard icon="solar:bell-bing-line-duotone" title="Telegram alerts" desc="Gửi thông báo khi lỗi, quota hoặc sự cố hệ thống." tone="blue">
+              <div className="space-y-3">
+                <SwitchField name="telegramNotificationsEnabled" title="Bật Telegram" desc="Cho phép backend gửi thông báo qua bot Telegram." />
+                <Row gutter={12}>
+                  <Col span={24}>
+                    <Form.Item name="telegramBotToken" label={label("Bot token")}>
+                      <Input.Password style={{ width: "100%" }} className="font-mono text-sm" placeholder="123456:ABC-DEF..." />
+                    </Form.Item>
+                  </Col>
+                  <Col span={24}>
+                    <Form.Item name="telegramChatId" label={label("Chat ID")}>
+                      <Input style={{ width: "100%" }} className="font-mono text-sm" placeholder="VD: 123456789 hoặc -100xxxxxxxxxx" />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <SwitchField name="telegramNotifyErrors" title="Báo lỗi request" desc="Thông báo khi proxy/provider phát sinh lỗi." />
+                  <SwitchField name="telegramNotifyQuota" title="Báo quota" desc="Thông báo khi account có dấu hiệu hết quota." />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleTestTelegram}
+                  disabled={saving || loading}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Icon icon={saving ? "svg-spinners:ring-resize" : "solar:plain-line-duotone"} className="text-lg" />
+                  Gửi test Telegram
+                </button>
+              </div>
             </SettingCard>
           </Col>
         </Row>

@@ -103,7 +103,7 @@ export function CodexQuotaPanel({ credit }: { credit?: CreditStatus | null }) {
             <span className="text-slate-400">{credit.checkedAt ? `Checked ${formatDate(credit.checkedAt)}` : '—'}</span>
             {credit.resetCreditsAvailable != null && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-700 border border-emerald-200">
-                <Icon icon="solar:restart-circle-bold-duotone" />
+                <Icon icon="solar:restart-circle-line-duotone" />
                 Resets: {credit.resetCreditsAvailable}
               </span>
             )}

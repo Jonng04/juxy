@@ -11,7 +11,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
       <div className="lg:hidden h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 z-30 sticky top-0">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white shadow-md">
-            <Icon icon="solar:bolt-circle-bold-duotone" className="text-xl" />
+            <Icon icon="solar:bolt-circle-line-duotone" className="text-xl" />
           </div>
           <h1 className="text-md font-bold text-gray-900">Kiro Pool</h1>
         </div>

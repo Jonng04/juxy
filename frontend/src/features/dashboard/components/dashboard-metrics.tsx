@@ -176,7 +176,7 @@ export function DashboardMetrics({
                             className="h-6 w-6 object-contain"
                           />
                         ) : (
-                          <Icon icon="solar:server-square-bold-duotone" className={`text-2xl ${visual.text}`} />
+                          <Icon icon="solar:server-square-line-duotone" className={`text-2xl ${visual.text}`} />
                         )}
                       </div>
                       <div className="min-w-0">

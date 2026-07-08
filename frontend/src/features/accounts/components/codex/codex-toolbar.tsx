@@ -51,7 +51,7 @@ export function CodexToolbar({ keyword, checkingAll, accountCount, onKeywordChan
           className="inline-flex h-9 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-dashed border-primary-800 bg-primary-900 px-5 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-primary-700"
           onClick={onOpenOauth}
         >
-          <Icon icon="solar:add-circle-bold-duotone" className="text-[20px]" />
+          <Icon icon="solar:add-circle-line-duotone" className="text-[20px]" />
           <span>Thêm tài khoản</span>
         </button>
       </div>

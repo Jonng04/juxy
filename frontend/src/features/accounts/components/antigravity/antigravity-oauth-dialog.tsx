@@ -201,7 +201,7 @@ export default function AntigravityOAuthDialog({ open, onClose, onSuccess }: Ant
         {status === 'success' && (
           <div className="text-center py-6">
             <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-500 border-2 border-dashed border-emerald-200 mb-4">
-              <Icon icon="solar:check-circle-bold-duotone" className="text-4xl animate-bounce" />
+              <Icon icon="solar:check-circle-line-duotone" className="text-4xl animate-bounce" />
             </div>
             <h4 className="text-base font-bold text-slate-800 mb-1">Đăng nhập thành công!</h4>
             <p className="text-xs text-slate-400 mb-5">Tài khoản Google đã được kích hoạt và thêm vào Pool.</p>
@@ -218,7 +218,7 @@ export default function AntigravityOAuthDialog({ open, onClose, onSuccess }: Ant
         {status === 'error' && (
           <div className="text-center py-6">
             <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-500 border-2 border-dashed border-rose-200 mb-4">
-              <Icon icon="solar:close-circle-bold-duotone" className="text-4xl" />
+              <Icon icon="solar:close-circle-line-duotone" className="text-4xl" />
             </div>
             <h4 className="text-base font-bold text-slate-800 mb-1">Lỗi đăng nhập</h4>
             <p className="text-xs text-rose-500 px-4 mb-5 leading-relaxed">{errorMsg}</p>

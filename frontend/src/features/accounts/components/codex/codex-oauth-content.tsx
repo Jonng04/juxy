@@ -133,7 +133,7 @@ export function CodexOAuthContent({ stage, selectedMethod, setSelectedMethod, lo
     return (
       <div className="flex flex-col items-center gap-4 py-5 text-center animate-fade-in-up">
         <div className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-emerald-200 bg-emerald-50 text-emerald-600">
-          <Icon icon="solar:check-circle-bold-duotone" className="text-3xl" />
+          <Icon icon="solar:check-circle-line-duotone" className="text-3xl" />
         </div>
         <div>
           <h3 className="text-base font-bold text-slate-900">Thêm tài khoản thành công</h3>
@@ -147,7 +147,7 @@ export function CodexOAuthContent({ stage, selectedMethod, setSelectedMethod, lo
     return (
       <div className="flex flex-col items-center gap-4 py-5 text-center animate-fade-in-up">
         <div className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-rose-200 bg-rose-50 text-rose-600">
-          <Icon icon="solar:close-circle-bold-duotone" className="text-3xl" />
+          <Icon icon="solar:close-circle-line-duotone" className="text-3xl" />
         </div>
         <div>
           <h3 className="text-base font-bold text-slate-900">Thêm tài khoản thất bại</h3>

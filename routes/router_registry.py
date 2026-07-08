@@ -1,4 +1,4 @@
-﻿from routes import (
+from routes import (
     accounts,
     analytics,
     antigravity_oauth,
@@ -12,6 +12,7 @@
     proxy_providers,
     public,
     stats,
+    system_update,
 )
 
 
@@ -26,6 +27,7 @@ def register_routes(app):
     app.include_router(api_keys.router)
     app.include_router(models.router)
     app.include_router(stats.router)
+    app.include_router(system_update.router)
     app.include_router(proxy.router)
     app.include_router(logs.router)
     app.include_router(analytics.router)

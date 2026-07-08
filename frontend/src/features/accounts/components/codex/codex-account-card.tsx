@@ -54,7 +54,7 @@ export function CodexAccountCard({ account, credit, checking, onCheck, onOpenDet
                         : 'bg-amber-50 text-amber-700 border-amber-200'
                   }`}>
                     <Icon
-                      icon={isRefreshing ? 'solar:refresh-circle-bold-duotone' : 'solar:clock-circle-line-duotone'}
+                      icon={isRefreshing ? 'solar:refresh-circle-line-duotone' : 'solar:clock-circle-line-duotone'}
                       className={isRefreshing ? 'animate-spin' : ''}
                     />
                     {isRefreshing ? 'Refreshing' : credit?.checkedAt ? `Synced ${formatSyncTime(credit.checkedAt)}` : 'Pending'}
@@ -87,7 +87,7 @@ export function CodexAccountCard({ account, credit, checking, onCheck, onOpenDet
                     type="button"
                     className="flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 transition-colors hover:border-emerald-300 hover:bg-emerald-100"
                   >
-                    <Icon icon="solar:restart-circle-bold-duotone" className="text-sm" />
+                    <Icon icon="solar:restart-circle-line-duotone" className="text-sm" />
                     Reset
                   </button>
                 </Popconfirm>

@@ -126,7 +126,7 @@ export function CodexDetailDialog({
             <Button icon={<Icon icon="solar:copy-line-duotone" />} onClick={() => onCopyToken(account.accessToken)}>Copy Token</Button>
             <Button icon={<Icon icon="solar:wallet-money-line-duotone" />} onClick={() => onCheck(account.id)} loading={checking}>Check Plan</Button>
             <Popconfirm title="Sử dụng 1 lượt reset usage?" okText="Reset" cancelText="Hủy" onConfirm={() => onResetUsage(account)}>
-              <Button className="text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100" icon={<Icon icon="solar:restart-circle-bold-duotone" />}>Reset Usage</Button>
+              <Button className="text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100" icon={<Icon icon="solar:restart-circle-line-duotone" />}>Reset Usage</Button>
             </Popconfirm>
             <Button
               className={account.enabled === false ? 'text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100' : 'text-amber-700 bg-amber-50 border-amber-200 hover:bg-amber-100'}

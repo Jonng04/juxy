@@ -1,711 +1,250 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiro API - Key Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f8fafc',
-                            100: '#f1f5f9',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            900: '#0f172a',
-                        }
-                    },
-                    animation: {
-                        'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
-                    },
-                    keyframes: {
-                        fadeInUp: {
-                            '0%': { opacity: '0', transform: 'translateY(15px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #f8fafc; /* slate-50 */
-            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
-            background-size: 24px 24px;
-        }
-        .clean-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
-        }
-        .stagger-1 { animation-delay: 50ms; }
-        
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
-        /* Custom Dropdown */
-        .cdd { position: relative; user-select: none; }
-        .cdd-trigger {
-            display: flex; align-items: center; gap: 6px;
-            padding: 5px 10px 5px 10px;
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 11px; font-weight: 600;
-            color: #475569;
-            transition: border-color .15s, box-shadow .15s;
-            white-space: nowrap;
-            min-width: 120px;
-        }
-        .cdd-trigger:hover { border-color: #94a3b8; }
-        .cdd.open .cdd-trigger { border-color: #64748b; box-shadow: 0 0 0 3px rgba(100,116,139,.1); }
-        .cdd-trigger .cdd-label { flex: 1; }
-        .cdd-trigger .cdd-arrow {
-            transition: transform .2s ease;
-            color: #94a3b8;
-            font-size: 13px;
-            flex-shrink: 0;
-        }
-        .cdd.open .cdd-arrow { transform: rotate(180deg); }
-        .cdd-panel {
-            position: absolute; top: calc(100% + 6px); right: 0;
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08), 0 4px 10px -3px rgba(0,0,0,0.05);
-            min-width: 160px;
-            padding: 5px;
-            z-index: 50;
-            opacity: 0; transform: translateY(-6px) scale(.98);
-            pointer-events: none;
-            transition: opacity .18s ease, transform .18s ease;
-        }
-        .cdd.open .cdd-panel { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
-        .cdd-option {
-            display: flex; align-items: center; gap: 8px;
-            padding: 7px 10px;
-            border-radius: 8px;
-            font-size: 12px; font-weight: 500;
-            color: #475569;
-            cursor: pointer;
-            transition: background .1s;
-        }
-        .cdd-option:hover { background: #f8fafc; }
-        .cdd-option.selected { background: #f1f5f9; color: #1e293b; font-weight: 600; }
-        .cdd-option .opt-dot {
-            width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
-        }
-        .cdd-option .opt-check {
-            margin-left: auto; color: #475569; font-size: 12px;
-            opacity: 0; transition: opacity .1s;
-        }
-        .cdd-option.selected .opt-check { opacity: 1; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juxy - Check API Key</title>
+  <meta name="description" content="Check Juxy API key status, limits, usage and request history." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } }
+    };
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,.14), transparent 34rem),
+        radial-gradient(circle at top right, rgba(16,185,129,.12), transparent 30rem),
+        radial-gradient(circle at bottom center, rgba(251,191,36,.10), transparent 28rem),
+        #f8fafc;
+    }
+    .glass-card {
+      background: rgba(255,255,255,.90);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, .06);
+      backdrop-filter: blur(16px);
+    }
+    .soft-icon { box-shadow: inset 0 1px 0 rgba(255,255,255,.70); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 relative overflow-x-hidden selection:bg-brand-100 selection:text-brand-900">
-    
-    <!-- Main Container -->
-    <div class="z-10 w-full max-w-5xl flex flex-col items-center">
-        
-        <!-- Header -->
-        <div class="text-center mb-10 opacity-0 animate-fade-in-up">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white border border-slate-200 text-slate-800 shadow-sm mb-5">
-                <iconify-icon icon="solar:shield-keyhole-bold-duotone" class="text-4xl text-slate-800"></iconify-icon>
-            </div>
-            <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-2">
-                Kiểm tra API Key
-            </h1>
-            <p class="text-slate-500 text-base max-w-md mx-auto">Tra cứu trạng thái, số dư và lịch sử giao dịch.</p>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+  <main class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
+    <header class="glass-card overflow-hidden rounded-2xl p-6 sm:p-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-start gap-4">
+          <div class="soft-icon flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-600">
+            <iconify-icon icon="solar:key-minimalistic-line-duotone" class="text-3xl"></iconify-icon>
+          </div>
+          <div>
+            <p class="mb-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">Public key checker</p>
+            <h1 class="m-0 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Check your Juxy API key</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">View key status, request usage, token usage, limits and recent activity before using CLI tools.</p>
+          </div>
         </div>
+        <a href="/documents" class="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100">
+          Documents
+          <iconify-icon icon="solar:arrow-right-line-duotone" class="text-lg"></iconify-icon>
+        </a>
+      </div>
+    </header>
 
-        <!-- SEARCH STATE -->
-        <div id="search-view" class="w-full max-w-xl opacity-0 animate-fade-in-up stagger-1 transition-all duration-300 absolute">
-            <div class="clean-card rounded-2xl p-2 md:p-2.5 flex flex-col md:flex-row gap-2">
-                <form id="key-form" class="flex-1 flex flex-col md:flex-row gap-2 w-full">
-                    <div class="relative flex-1 flex items-center">
-                        <iconify-icon icon="solar:key-minimalistic-square-bold-duotone" class="absolute left-4 text-xl text-slate-400"></iconify-icon>
-                        <input type="text" id="api-key" placeholder="Nhập mã sk-..." required autocomplete="off"
-                            class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-slate-100 text-slate-800 font-mono text-sm transition-all outline-none placeholder:text-slate-400 placeholder:font-sans">
-                    </div>
-                    <button type="submit" id="submit-btn" class="bg-slate-900 hover:bg-slate-800 text-white px-8 py-3.5 rounded-xl font-medium transition-colors shadow-sm flex items-center justify-center gap-2 whitespace-nowrap">
-                        <span id="btn-text">Tra cứu</span>
-                        <iconify-icon icon="solar:arrow-right-line-duotone" class="text-lg" id="btn-icon"></iconify-icon>
-                    </button>
-                </form>
-            </div>
-            
-            <div id="error-msg" class="mt-4 mx-auto max-w-md p-3.5 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 text-sm font-medium flex items-center gap-2.5"
-                 style="opacity:0; max-height:0; overflow:hidden; padding-top:0; padding-bottom:0; margin-top:0; transition: opacity 0.25s ease, max-height 0.25s ease, padding 0.25s ease, margin 0.25s ease;">
-                <iconify-icon icon="solar:danger-circle-bold-duotone" class="text-lg shrink-0"></iconify-icon>
-                <span id="error-text">Lỗi</span>
-            </div>
+    <section class="glass-card rounded-2xl p-3 sm:p-4">
+      <form id="key-form" class="flex flex-col gap-3 md:flex-row">
+        <div class="relative flex-1">
+          <iconify-icon icon="solar:password-minimalistic-input-line-duotone" class="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-slate-400"></iconify-icon>
+          <input id="api-key" type="password" autocomplete="off" required placeholder="Paste your sk-... API key" class="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 font-mono text-sm text-slate-800 outline-none transition-colors placeholder:font-sans placeholder:text-slate-400 focus:border-blue-200 focus:bg-white focus:ring-4 focus:ring-blue-50" />
         </div>
-
-        <!-- DASHBOARD STATE -->
-        <div id="dashboard-view" class="w-full hidden opacity-0 transition-all duration-500 transform translate-y-4 pb-10">
-            
-            <!-- Top Bar -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight" id="dash-name">My Key</h2>
-                    <div class="flex items-center gap-2.5 mt-2">
-                        <span id="dash-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            Active
-                        </span>
-                        <span class="text-sm text-slate-500 flex items-center gap-1.5">
-                            <iconify-icon icon="solar:calendar-date-bold-duotone" class="text-slate-400"></iconify-icon>
-                            <span id="dash-date"></span>
-                        </span>
-                    </div>
-                </div>
-                <button onclick="resetView()" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-600 font-medium text-sm transition-colors shadow-sm border border-slate-200 flex items-center gap-1.5">
-                    <iconify-icon icon="solar:restart-circle-bold-duotone" class="text-base"></iconify-icon>
-                    Tra cứu key khác
-                </button>
-            </div>
-
-            <!-- Limit Warning Alert -->
-            <div id="limit-alert" class="hidden mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4">
-                <div class="flex items-start gap-3">
-                    <iconify-icon icon="solar:danger-triangle-bold-duotone" class="text-2xl text-rose-500 flex-shrink-0 mt-0.5"></iconify-icon>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-bold text-rose-700 text-sm">Key của bạn đã không thể sử dụng!</p>
-                        <p id="limit-alert-msg" class="text-rose-600 text-sm mt-1"></p>
-                    </div>
-                    <button onclick="document.getElementById('limit-alert').classList.add('hidden')" class="flex-shrink-0 text-rose-400 hover:text-rose-600 transition-colors">
-                        <iconify-icon icon="solar:close-circle-bold" class="text-xl"></iconify-icon>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Stats Overview -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div class="clean-card rounded-2xl p-5 flex flex-col justify-center">
-                    <div class="flex items-center gap-2.5 mb-2">
-                        <iconify-icon icon="solar:server-square-update-bold-duotone" class="text-lg text-slate-400"></iconify-icon>
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổng Requests</span>
-                    </div>
-                    <div class="flex items-baseline gap-1.5">
-                        <span class="text-3xl font-bold text-slate-800 tabular-nums" id="dash-req">0</span>
-                        <span class="text-sm font-medium text-slate-400" id="dash-req-limit">/ ∞</span>
-                    </div>
-                    <div class="w-full bg-slate-100 rounded-full h-1.5 mt-3.5 overflow-hidden">
-                        <div id="dash-req-progress" class="bg-slate-200 h-1.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
-                    </div>
-                </div>
-                
-                <div class="clean-card rounded-2xl p-5 flex flex-col justify-center">
-                    <div class="flex items-center gap-2.5 mb-2">
-                        <iconify-icon icon="solar:pie-chart-3-bold-duotone" class="text-lg text-slate-400"></iconify-icon>
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổng Tokens</span>
-                    </div>
-                    <div class="flex items-baseline gap-1.5">
-                        <span class="text-3xl font-bold text-slate-800 tabular-nums" id="dash-tok">0</span>
-                        <span class="text-sm font-medium text-slate-400" id="dash-tok-limit">/ ∞</span>
-                    </div>
-                    <div class="w-full bg-slate-100 rounded-full h-1.5 mt-3.5 overflow-hidden">
-                        <div id="dash-tok-progress" class="bg-slate-200 h-1.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <div class="clean-card rounded-2xl p-5 flex flex-col justify-center relative overflow-hidden">
-                    <div class="flex items-center gap-2.5 mb-2">
-                        <iconify-icon icon="solar:calendar-bold-duotone" class="text-lg text-slate-400"></iconify-icon>
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ngày Hết Hạn</span>
-                    </div>
-                    <div class="text-2xl font-bold text-slate-800" id="dash-exp">Vĩnh viễn</div>
-                    <div id="dash-exp-status" class="text-sm font-medium text-emerald-500 mt-1">Không giới hạn thời gian</div>
-                </div>
-            </div>
-
-            <!-- Tables Grid -->
-            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-                
-                <!-- By Model Table -->
-                <div class="xl:col-span-1 clean-card rounded-2xl overflow-hidden flex flex-col h-full max-h-[450px]">
-                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                        <div class="flex items-center gap-2 text-sm font-bold text-slate-700">
-                            <iconify-icon icon="solar:pie-chart-2-bold-duotone" class="text-slate-400 text-lg"></iconify-icon>
-                            Tỷ Trọng Model
-                        </div>
-                    </div>
-                    <div class="overflow-auto flex-1">
-                        <table class="w-full text-left">
-                            <thead class="sticky top-0 bg-white z-10 border-b border-slate-100">
-                                <tr>
-                                    <th class="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Model</th>
-                                    <th class="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-right">Reqs</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-models" class="divide-y divide-slate-100/80 text-sm">
-                                <!-- injected -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Recent Logs Table -->
-                <div class="xl:col-span-2 clean-card rounded-2xl overflow-hidden flex flex-col h-full max-h-[450px]">
-                    <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between bg-slate-50/50 gap-3">
-                        <div class="flex items-center gap-2 text-sm font-bold text-slate-700">
-                            <iconify-icon icon="solar:history-line-duotone" class="text-slate-400 text-lg"></iconify-icon>
-                            Lịch Sử Mới Nhất
-                            <span class="ml-2 px-2.5 py-0.5 bg-slate-100 rounded text-[10px] font-bold text-slate-500 uppercase tracking-wider">Top 20</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <!-- Custom Status Dropdown -->
-                            <div class="cdd" id="cdd-status">
-                                <div class="cdd-trigger" id="cdd-status-trigger">
-                                    <iconify-icon icon="solar:filter-line-duotone" class="text-slate-400" style="font-size:13px"></iconify-icon>
-                                    <span class="cdd-label" id="cdd-status-label">Mọi trạng thái</span>
-                                    <iconify-icon icon="solar:alt-arrow-down-linear" class="cdd-arrow"></iconify-icon>
-                                </div>
-                                <div class="cdd-panel" id="cdd-status-panel">
-                                    <div class="cdd-option selected" data-value="all">
-                                        <span class="opt-dot" style="background:#cbd5e1"></span>
-                                        Mọi trạng thái
-                                        <iconify-icon icon="solar:check-read-linear" class="opt-check"></iconify-icon>
-                                    </div>
-                                    <div class="cdd-option" data-value="success">
-                                        <span class="opt-dot" style="background:#10b981"></span>
-                                        Thành công
-                                        <iconify-icon icon="solar:check-read-linear" class="opt-check"></iconify-icon>
-                                    </div>
-                                    <div class="cdd-option" data-value="error">
-                                        <span class="opt-dot" style="background:#f43f5e"></span>
-                                        Lỗi
-                                        <iconify-icon icon="solar:check-read-linear" class="opt-check"></iconify-icon>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Custom Model Dropdown -->
-                            <div class="cdd" id="cdd-model">
-                                <div class="cdd-trigger" id="cdd-model-trigger">
-                                    <iconify-icon icon="solar:cpu-bolt-line-duotone" class="text-slate-400" style="font-size:13px"></iconify-icon>
-                                    <span class="cdd-label" id="cdd-model-label">Tất cả Model</span>
-                                    <iconify-icon icon="solar:alt-arrow-down-linear" class="cdd-arrow"></iconify-icon>
-                                </div>
-                                <div class="cdd-panel" id="cdd-model-panel">
-                                    <div class="cdd-option selected" data-value="all">
-                                        <span class="opt-dot" style="background:#cbd5e1"></span>
-                                        Tất cả Model
-                                        <iconify-icon icon="solar:check-read-linear" class="opt-check"></iconify-icon>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="overflow-auto flex-1">
-                        <table class="w-full text-left whitespace-nowrap">
-                            <thead class="sticky top-0 bg-white z-10 border-b border-slate-100">
-                                <tr>
-                                    <th class="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Time</th>
-                                    <th class="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">IP</th>
-                                    <th class="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Model</th>
-                                    <th class="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Status</th>
-                                    <th class="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-right">In / Out</th>
-                                    <th class="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-right">Ms</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-logs" class="divide-y divide-slate-100/80 text-sm">
-                                <!-- injected -->
-                            </tbody>
-                        </table>
-                    </div>
-                    <div id="logs-pagination" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3 text-xs text-slate-500">
-                        <!-- pagination injected -->
-                    </div>
-                </div>
-            </div>
+        <button id="submit-btn" type="submit" class="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-900 bg-slate-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70">
+          <span id="btn-text">Check key</span>
+          <iconify-icon id="btn-icon" icon="solar:arrow-right-line-duotone" class="text-lg"></iconify-icon>
+        </button>
+      </form>
+      <div id="error-box" class="mt-3 hidden rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm text-rose-700">
+        <div class="flex items-start gap-2">
+          <iconify-icon icon="solar:danger-circle-line-duotone" class="mt-0.5 text-lg"></iconify-icon>
+          <span id="error-text"></span>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <script>
-        const form = document.getElementById('key-form');
-        const searchView = document.getElementById('search-view');
-        const dashView = document.getElementById('dashboard-view');
-        const btnText = document.getElementById('btn-text');
-        const btnIcon = document.getElementById('btn-icon');
-        const btn = document.getElementById('submit-btn');
-        const errBox = document.getElementById('error-msg');
-        const errText = document.getElementById('error-text');
-        
-        let currentLogsData = [];
-        let currentStatusFilter = 'all';
-        let currentModelFilter = 'all';
-        let currentLogsPage = 1;
-        const logsPageSize = 10;
+    <section id="empty-state" class="grid gap-5 md:grid-cols-3">
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-600"><iconify-icon icon="solar:shield-check-line-duotone" class="text-2xl"></iconify-icon></div>
+        <h2 class="text-base font-bold text-slate-900">Status</h2>
+        <p class="mt-1 text-sm leading-6 text-slate-500">Confirm whether your key is active and allowed to use the gateway.</p>
+      </div>
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-600"><iconify-icon icon="solar:chart-square-line-duotone" class="text-2xl"></iconify-icon></div>
+        <h2 class="text-base font-bold text-slate-900">Usage</h2>
+        <p class="mt-1 text-sm leading-6 text-slate-500">Review request count, input tokens, output tokens and configured limits.</p>
+      </div>
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-100 bg-amber-50 text-amber-600"><iconify-icon icon="solar:history-line-duotone" class="text-2xl"></iconify-icon></div>
+        <h2 class="text-base font-bold text-slate-900">Activity</h2>
+        <p class="mt-1 text-sm leading-6 text-slate-500">Inspect recent requests, model activity and errors linked to this key.</p>
+      </div>
+    </section>
 
-        function setupDropdown(id, onChange) {
-            const el = document.getElementById(id);
-            const trigger = document.getElementById(`${id}-trigger`);
-            const label = document.getElementById(`${id}-label`);
-            const panel = document.getElementById(`${id}-panel`);
+    <section id="result-view" class="hidden flex-col gap-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="key-name" class="m-0 text-xl font-bold text-slate-950">API Key</h2>
+              <span id="key-status" class="rounded-full border px-3 py-1 text-xs font-semibold"></span>
+            </div>
+            <p id="key-created" class="mt-2 text-sm text-slate-500"></p>
+          </div>
+          <button onclick="resetView()" class="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+            <iconify-icon icon="solar:restart-circle-line-duotone" class="text-lg"></iconify-icon>
+            Check another key
+          </button>
+        </div>
+      </div>
 
-            trigger.addEventListener('click', (e) => {
-                e.stopPropagation();
-                document.querySelectorAll('.cdd').forEach(d => {
-                    if (d !== el) d.classList.remove('open');
-                });
-                el.classList.toggle('open');
-            });
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="glass-card rounded-2xl p-5"><StatIcon color="blue"></StatIcon><p class="text-xs font-semibold text-slate-400">Requests</p><div id="stat-requests" class="mt-1 text-2xl font-bold text-slate-900">0</div></div>
+        <div class="glass-card rounded-2xl p-5"><p class="text-xs font-semibold text-slate-400">Input tokens</p><div id="stat-input" class="mt-1 text-2xl font-bold text-slate-900">0</div></div>
+        <div class="glass-card rounded-2xl p-5"><p class="text-xs font-semibold text-slate-400">Output tokens</p><div id="stat-output" class="mt-1 text-2xl font-bold text-slate-900">0</div></div>
+        <div class="glass-card rounded-2xl p-5"><p class="text-xs font-semibold text-slate-400">Credits</p><div id="stat-credits" class="mt-1 text-2xl font-bold text-slate-900">0</div></div>
+      </div>
 
-            panel.addEventListener('click', (e) => {
-                const opt = e.target.closest('.cdd-option');
-                if (!opt) return;
-                
-                panel.querySelectorAll('.cdd-option').forEach(o => o.classList.remove('selected'));
-                opt.classList.add('selected');
-                
-                // Keep the color dot from option in the label if we want, or just text
-                const dot = opt.querySelector('.opt-dot');
-                label.innerHTML = (dot ? dot.outerHTML : '') + ' ' + opt.textContent.trim();
-                
-                el.classList.remove('open');
-                onChange(opt.dataset.value);
-            });
-        }
+      <div class="grid gap-6 lg:grid-cols-[.85fr_1.15fr]">
+        <article class="glass-card rounded-2xl p-5">
+          <h3 class="mb-4 text-base font-bold text-slate-900">Model usage</h3>
+          <div id="models-list" class="space-y-3"></div>
+        </article>
+        <article class="glass-card rounded-2xl p-5">
+          <h3 class="mb-4 text-base font-bold text-slate-900">Recent activity</h3>
+          <div id="logs-list" class="max-h-[420px] space-y-3 overflow-auto pr-1"></div>
+        </article>
+      </div>
+    </section>
+  </main>
 
-        setupDropdown('cdd-status', (val) => {
-            currentStatusFilter = val;
-            currentLogsPage = 1;
-            renderLogsTable();
+  <script>
+    const form = document.getElementById('key-form');
+    const input = document.getElementById('api-key');
+    const errorBox = document.getElementById('error-box');
+    const errorText = document.getElementById('error-text');
+    const emptyState = document.getElementById('empty-state');
+    const resultView = document.getElementById('result-view');
+    const btnText = document.getElementById('btn-text');
+    const btnIcon = document.getElementById('btn-icon');
+    const submitBtn = document.getElementById('submit-btn');
+
+    const fmt = (value) => Number(value || 0).toLocaleString();
+    const time = (value) => value ? new Date(value).toLocaleString('vi-VN', { hour12: false }) : '-';
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      btnText.textContent = loading ? 'Checking...' : 'Check key';
+      btnIcon.setAttribute('icon', loading ? 'svg-spinners:ring-resize' : 'solar:arrow-right-line-duotone');
+    }
+
+    function showError(message) {
+      errorText.textContent = message;
+      errorBox.classList.remove('hidden');
+    }
+
+    function resetView() {
+      input.value = '';
+      errorBox.classList.add('hidden');
+      resultView.classList.add('hidden');
+      resultView.classList.remove('flex');
+      emptyState.classList.remove('hidden');
+      input.focus();
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      errorBox.classList.add('hidden');
+      setLoading(true);
+      try {
+        const res = await fetch('/api/public/check-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: input.value.trim() })
         });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Unable to check API key');
+        renderResult(data);
+      } catch (error) {
+        showError(error.message || 'Unable to check API key');
+      } finally {
+        setLoading(false);
+      }
+    });
 
-        setupDropdown('cdd-model', (val) => {
-            currentModelFilter = val;
-            currentLogsPage = 1;
-            renderLogsTable();
-        });
+    function renderResult(data) {
+      const key = data.key || {};
+      document.getElementById('key-name').textContent = key.name || 'API Key';
+      document.getElementById('key-created').textContent = `Created: ${time(key.createdAt)}`;
+      const status = document.getElementById('key-status');
+      status.textContent = key.active === false ? 'Inactive' : 'Active';
+      status.className = key.active === false
+        ? 'rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700'
+        : 'rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700';
 
-        document.addEventListener('click', () => {
-            document.querySelectorAll('.cdd').forEach(d => d.classList.remove('open'));
-        });
+      document.getElementById('stat-requests').textContent = fmt(key.total_requests);
+      document.getElementById('stat-input').textContent = fmt(key.total_input_tokens);
+      document.getElementById('stat-output').textContent = fmt(key.total_output_tokens);
+      document.getElementById('stat-credits').textContent = fmt(key.credits);
 
-        searchView.style.position = 'relative';
+      renderModels(data.models_stats || []);
+      renderLogs(data.logs || []);
+      emptyState.classList.add('hidden');
+      resultView.classList.remove('hidden');
+      resultView.classList.add('flex');
+    }
 
-        function showError(msg) {
-            errText.textContent = msg;
-            errBox.style.opacity = '1';
-            errBox.style.maxHeight = '80px';
-            errBox.style.paddingTop = '0.875rem';
-            errBox.style.paddingBottom = '0.875rem';
-            errBox.style.marginTop = '1rem';
-        }
+    function renderModels(models) {
+      const container = document.getElementById('models-list');
+      if (!models.length) {
+        container.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-sm text-slate-400">No model usage yet.</div>';
+        return;
+      }
+      container.innerHTML = models.slice(0, 12).map((item) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="break-all font-mono text-xs font-semibold text-slate-800">${item.model || '-'}</div>
+          <div class="mt-2 grid grid-cols-3 gap-2 text-[11px] text-slate-500">
+            <span>${fmt(item.requests)} req</span>
+            <span>${fmt(item.input_tokens)} in</span>
+            <span>${fmt(item.output_tokens)} out</span>
+          </div>
+        </div>
+      `).join('');
+    }
 
-        function hideError() {
-            errBox.style.opacity = '0';
-            errBox.style.maxHeight = '0';
-            errBox.style.paddingTop = '0';
-            errBox.style.paddingBottom = '0';
-            errBox.style.marginTop = '0';
-        }
-
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const token = document.getElementById('api-key').value.trim();
-            if(!token) return;
-
-            btn.disabled = true;
-            btnText.textContent = 'Đang quét...';
-            btnIcon.icon = 'svg-spinners:180-ring';
-            hideError();
-
-            try {
-                const res = await fetch('/api/public/check-key', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token })
-                });
-                const data = await res.json();
-                
-                if(!res.ok || !data.success) {
-                    throw new Error(data.error || 'Lỗi không xác định');
-                }
-
-                fillDashboard(data);
-
-                searchView.style.opacity = '0';
-                searchView.style.transform = 'translateY(-10px) scale(0.98)';
-                
-                setTimeout(() => {
-                    searchView.classList.add('hidden');
-                    searchView.style.position = 'absolute'; 
-                    
-                    dashView.classList.remove('hidden');
-                    setTimeout(() => {
-                        dashView.style.opacity = '1';
-                        dashView.style.transform = 'translateY(0)';
-                    }, 20);
-                }, 300);
-
-            } catch (err) {
-                showError(err.message);
-            } finally {
-                btn.disabled = false;
-                btnText.textContent = 'Tra cứu';
-                btnIcon.icon = 'solar:arrow-right-line-duotone';
-            }
-        });
-
-        function resetView() {
-            dashView.style.opacity = '0';
-            dashView.style.transform = 'translateY(10px)';
-            
-            setTimeout(() => {
-                dashView.classList.add('hidden');
-                
-                searchView.classList.remove('hidden');
-                searchView.style.position = 'relative';
-                
-                document.getElementById('api-key').value = '';
-                
-                setTimeout(() => {
-                    searchView.style.opacity = '1';
-                    searchView.style.transform = 'translateY(0) scale(1)';
-                }, 20);
-            }, 300);
-        }
-
-        function fillDashboard(data) {
-            const k = data.key;
-            document.getElementById('dash-name').textContent = k.name || 'Unnamed Key';
-            
-            const statusEl = document.getElementById('dash-status');
-            if(k.active) {
-                statusEl.innerHTML = 'Active';
-                statusEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 border border-emerald-100';
-            } else {
-                statusEl.innerHTML = 'Blocked';
-                statusEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-100';
-            }
-
-            try {
-                document.getElementById('dash-date').textContent = new Date(k.createdAt).toLocaleDateString('vi-VN');
-            } catch(e) { document.getElementById('dash-date').textContent = 'N/A'; }
-
-            document.getElementById('dash-req').innerHTML = (k.total_requests || 0).toLocaleString();
-            document.getElementById('dash-req-limit').innerHTML = k.limitRequests ? `/ ${k.limitRequests.toLocaleString()}` : '/ ∞';
-
-            const totalTok = (k.total_input_tokens || 0) + (k.total_output_tokens || 0);
-            document.getElementById('dash-tok').innerHTML = Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(totalTok);
-            document.getElementById('dash-tok-limit').innerHTML = k.limitTokens ? `/ ${Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(k.limitTokens)}` : '/ ∞';
-
-            setTimeout(() => {
-                const reqEl = document.getElementById('dash-req-progress');
-                if (k.limitRequests) {
-                    const reqPct = Math.min(100, Math.max(0, ((k.total_requests || 0) / k.limitRequests) * 100));
-                    reqEl.style.width = `${reqPct}%`;
-                    reqEl.className = `h-1.5 rounded-full transition-all duration-1000 ${reqPct > 90 ? 'bg-rose-500' : 'bg-brand-500'}`;
-                } else {
-                    reqEl.style.width = '100%';
-                    reqEl.className = 'h-1.5 rounded-full transition-all duration-1000 bg-emerald-400';
-                }
-
-                const tokEl = document.getElementById('dash-tok-progress');
-                if (k.limitTokens) {
-                    const tokPct = Math.min(100, Math.max(0, (totalTok / k.limitTokens) * 100));
-                    tokEl.style.width = `${tokPct}%`;
-                    tokEl.className = `h-1.5 rounded-full transition-all duration-1000 ${tokPct > 90 ? 'bg-rose-500' : 'bg-brand-500'}`;
-                } else {
-                    tokEl.style.width = '100%';
-                    tokEl.className = 'h-1.5 rounded-full transition-all duration-1000 bg-emerald-400';
-                }
-            }, 50);
-
-            const expEl = document.getElementById('dash-exp');
-            const expSt = document.getElementById('dash-exp-status');
-            if(k.expiresAt) {
-                try {
-                    const expDate = new Date(k.expiresAt);
-                    expEl.textContent = expDate.toLocaleDateString('vi-VN');
-                    if (expDate.getTime() < Date.now()) {
-                        expSt.textContent = 'Đã hết hạn';
-                        expSt.className = 'text-sm font-medium text-rose-500 mt-1';
-                    } else {
-                        expSt.textContent = 'Đang có hiệu lực';
-                        expSt.className = 'text-sm font-medium text-emerald-500 mt-1';
-                    }
-                } catch(e) {
-                    expEl.textContent = 'Lỗi';
-                }
-            } else {
-                expEl.textContent = 'Vĩnh viễn';
-                expSt.textContent = 'Không giới hạn thời gian';
-                expSt.className = 'text-sm font-medium text-slate-400 mt-1';
-            }
-
-            // Check for expired/limit-reached state and show alert
-            const alertEl = document.getElementById('limit-alert');
-            const alertMsg = document.getElementById('limit-alert-msg');
-            let limitHit = false;
-            let limitMessages = [];
-
-            if (k.expiresAt) {
-                try {
-                    if (new Date(k.expiresAt).getTime() < Date.now()) {
-                        limitHit = true;
-                        limitMessages.push('Thời hạn sử dụng đã hết. Vui lòng <strong>gia hạn</strong> để tiếp tục sử dụng.');
-                    }
-                } catch(e) {}
-            }
-
-            if (k.limitRequests && (k.total_requests || 0) >= k.limitRequests) {
-                limitHit = true;
-                limitMessages.push('Đã đạt giới hạn số Requests. Vui lòng liên hệ để <strong>nâng cấp gói</strong>.');
-            }
-
-            if (k.limitTokens) {
-                const usedTok = (k.total_input_tokens || 0) + (k.total_output_tokens || 0);
-                if (usedTok >= k.limitTokens) {
-                    limitHit = true;
-                    limitMessages.push('Đã hết giới hạn Token. Vui lòng <strong>mua thêm token</strong> để tiếp tục sử dụng.');
-                }
-            }
-
-            if (limitHit) {
-                alertMsg.innerHTML = limitMessages.join('<br>');
-                alertEl.classList.remove('hidden');
-            }
-
-            const tbModels = document.getElementById('table-models');
-            tbModels.innerHTML = '';
-            if(!data.models_stats.length) {
-                tbModels.innerHTML = '<tr><td colspan="2" class="p-5 text-center text-slate-400 text-sm">Chưa có dữ liệu</td></tr>';
-            } else {
-                data.models_stats.forEach(m => {
-                    tbModels.innerHTML += `
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-5 py-3">
-                                <div class="font-mono text-[13px] font-semibold text-slate-700">${m.model}</div>
-                                ${m.failures > 0 ? `<div class="text-[10px] text-rose-500 font-medium mt-0.5">${m.failures} lỗi</div>` : ''}
-                            </td>
-                            <td class="px-5 py-3 text-right font-medium text-slate-600 tabular-nums">${m.requests.toLocaleString()}</td>
-                        </tr>
-                    `;
-                });
-            }
-
-            // Setup models filter options
-            currentLogsData = data.logs || [];
-            currentLogsPage = 1;
-            const uniqueModels = [...new Set(currentLogsData.map(l => l.model).filter(Boolean))].sort();
-            
-            const modelPanel = document.getElementById('cdd-model-panel');
-            modelPanel.innerHTML = `
-                <div class="cdd-option selected" data-value="all">
-                    <span class="opt-dot" style="background:#cbd5e1"></span>
-                    Tất cả Model
-                    <iconify-icon icon="solar:check-read-linear" class="opt-check"></iconify-icon>
-                </div>
-            ` + uniqueModels.map(m => `
-                <div class="cdd-option" data-value="${m}">
-                    <span class="opt-dot" style="background:#3b82f6"></span>
-                    ${m}
-                    <iconify-icon icon="solar:check-read-linear" class="opt-check"></iconify-icon>
-                </div>
-            `).join('');
-            
-            // Reset filters visually
-            document.querySelectorAll('#cdd-status .cdd-option').forEach(o => o.classList.remove('selected'));
-            document.querySelector('#cdd-status .cdd-option[data-value="all"]').classList.add('selected');
-            document.getElementById('cdd-status-label').innerHTML = '<span class="opt-dot" style="background:#cbd5e1"></span> Mọi trạng thái';
-
-            document.getElementById('cdd-model-label').innerHTML = '<span class="opt-dot" style="background:#cbd5e1"></span> Tất cả Model';
-            currentStatusFilter = 'all';
-            currentModelFilter = 'all';
-
-            renderLogsTable();
-        }
-
-        function renderLogsTable() {
-            const tbLogs = document.getElementById('table-logs');
-            const pagination = document.getElementById('logs-pagination');
-            tbLogs.innerHTML = '';
-
-            const filteredLogs = currentLogsData
-                .filter(l => {
-                    const ok = l.status === 'success' || l.status === 'completed' || !l.error;
-                    if (currentStatusFilter === 'success' && !ok) return false;
-                    if (currentStatusFilter === 'error' && ok) return false;
-                    if (currentModelFilter !== 'all' && l.model !== currentModelFilter) return false;
-                    return true;
-                })
-                .sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
-
-            const totalPages = Math.max(1, Math.ceil(filteredLogs.length / logsPageSize));
-            currentLogsPage = Math.min(Math.max(1, currentLogsPage), totalPages);
-            const start = (currentLogsPage - 1) * logsPageSize;
-            const pageLogs = filteredLogs.slice(start, start + logsPageSize);
-
-            if(!pageLogs.length) {
-                tbLogs.innerHTML = '<tr><td colspan="6" class="p-5 text-center text-slate-400 text-sm">Không tìm thấy kết quả phù hợp</td></tr>';
-            } else {
-                pageLogs.forEach(l => {
-                    const ok = l.status === 'success' || l.status === 'completed' || !l.error;
-                    const stBadge = ok 
-                        ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 font-bold text-[10px] uppercase border border-emerald-100">OK</span>`
-                        : `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 font-bold text-[10px] uppercase border border-rose-100 cursor-help" title="${l.error}">ERR</span>`;
-                    
-                    let time = l.timestamp;
-                    try {
-                        const d = new Date(l.timestamp);
-                        time = d.toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}) + ' - ' + d.toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'});
-                    } catch(e) {}
-                    
-                    const ip = l.ip || '<span class="text-slate-300">N/A</span>';
-
-                    tbLogs.innerHTML += `
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-5 py-3 text-xs text-slate-500">${time}</td>
-                            <td class="px-5 py-3 font-mono text-xs text-slate-500">${ip}</td>
-                            <td class="px-5 py-3 font-mono text-xs font-medium text-slate-700">${l.model}</td>
-                            <td class="px-5 py-3">${stBadge}</td>
-                            <td class="px-5 py-3 text-right tabular-nums text-xs">
-                                <span class="text-slate-600">${(l.input||0).toLocaleString()}</span>
-                                <span class="text-slate-300 mx-0.5">/</span>
-                                <span class="text-slate-600">${(l.output||0).toLocaleString()}</span>
-                            </td>
-                            <td class="px-5 py-3 text-right text-xs text-slate-500 tabular-nums">${(l.duration||0).toLocaleString()}ms</td>
-                        </tr>
-                    `;
-                });
-            }
-
-            if (!pagination) return;
-            const from = filteredLogs.length ? start + 1 : 0;
-            const to = Math.min(start + logsPageSize, filteredLogs.length);
-            pagination.innerHTML = `
-                <div>Hiển thị <span class="font-bold text-slate-700">${from}-${to}</span> / <span class="font-bold text-slate-700">${filteredLogs.length}</span> logs</div>
-                <div class="flex items-center gap-2">
-                    <button type="button" data-page="prev" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40" ${currentLogsPage <= 1 ? 'disabled' : ''}>Trước</button>
-                    <span class="font-mono font-bold text-slate-600">${currentLogsPage}/${totalPages}</span>
-                    <button type="button" data-page="next" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40" ${currentLogsPage >= totalPages ? 'disabled' : ''}>Sau</button>
-                </div>
-            `;
-            pagination.querySelector('[data-page="prev"]')?.addEventListener('click', () => {
-                currentLogsPage = Math.max(1, currentLogsPage - 1);
-                renderLogsTable();
-            });
-            pagination.querySelector('[data-page="next"]')?.addEventListener('click', () => {
-                currentLogsPage = Math.min(totalPages, currentLogsPage + 1);
-                renderLogsTable();
-            });
-        }
-    </script>
+    function renderLogs(logs) {
+      const container = document.getElementById('logs-list');
+      if (!logs.length) {
+        container.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-sm text-slate-400">No recent activity.</div>';
+        return;
+      }
+      container.innerHTML = logs.slice(0, 80).map((log) => {
+        const ok = log.status !== 'error';
+        return `
+          <div class="rounded-xl border border-slate-200 bg-white p-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="break-all font-mono text-xs font-semibold text-slate-800">${log.model || '-'}</div>
+                <div class="mt-1 text-[11px] text-slate-400">${time(log.timestamp)} • ${fmt(log.duration)}ms</div>
+              </div>
+              <span class="shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ok ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'}">${ok ? 'success' : 'error'}</span>
+            </div>
+            ${log.error ? `<div class="mt-2 rounded-lg bg-rose-50 p-2 text-[11px] text-rose-700">${log.error}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
 </body>
 </html>

@@ -1,4 +1,8 @@
 {
   "version": "1.0.0",
-  "changelog": "First public release of tool"
+  "releasedAt": "2026-07-08",
+  "repo": "Jonng04/juxy",
+  "changelog": [
+    "First public release of tool"
+  ]
 }

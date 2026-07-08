@@ -33,6 +33,7 @@ def is_public_path(path: str, method: str) -> bool:
         or path == "/api/admin/login"
         or path == "/api/public/check-key"
         or path == "/check"
+        or path == "/documents"
         or path == "/"
         or method == "OPTIONS"
     )

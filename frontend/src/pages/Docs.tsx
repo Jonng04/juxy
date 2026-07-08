@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Button, Card, Empty, Input, Modal, Space, Spin, Tag, message } from 'antd';
+import { Button, Card, Empty, Input, Modal, Space, Spin, Tag, message } from 'antd';
 import { Icon } from '@iconify/react';
 import { API_URL } from '../lib/api';
 import { formatNumber, formatCompactNumber, formatCredits, formatTime } from '../utils/format';
@@ -94,14 +94,12 @@ function ApiSection({ baseUrl, onOpenModels, onOpenStats }) {
       title: 'Claude',
       method: 'POST',
       code: `${baseUrl}/v1/messages`,
-      copyLabel: 'Copy Claude endpoint',
     },
     {
       icon: 'solar:magic-stick-2-line-duotone',
       title: 'OpenAI',
       method: 'POST',
       code: `${baseUrl}/v1/chat/completions`,
-      copyLabel: 'Copy OpenAI endpoint',
     },
     {
       icon: 'solar:chat-round-line-duotone',
@@ -138,7 +136,7 @@ function ApiSection({ baseUrl, onOpenModels, onOpenStats }) {
             <Icon icon="solar:code-square-line-duotone" className="text-lg text-emerald-600" />
             <span className="text-base font-bold text-slate-800">API Endpoints</span>
           </div>
-          <p className="mb-0 mt-1 text-xs text-slate-500">Standard API endpoints</p>
+          <p className="mb-0 mt-1 text-xs text-slate-500">Standard API endpoints for Juxy gateway integrations.</p>
         </div>
         <Tag className="m-0 rounded-full border-emerald-200 bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">HTTP</Tag>
       </div>
@@ -154,6 +152,60 @@ function ApiSection({ baseUrl, onOpenModels, onOpenStats }) {
             allowView={endpoint.allowView}
             onView={endpoint.onView}
           />
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function CliGuideSection({ onOpenCli }) {
+  const guides = [
+    {
+      key: 'claude',
+      title: 'Claude Code',
+      desc: 'Configure Claude Code settings.json to use Juxy gateway and custom Claude model aliases.',
+      icon: 'solar:stars-line-duotone',
+      tone: 'border-orange-100 bg-orange-50 text-orange-600',
+    },
+    {
+      key: 'openai',
+      title: 'Codex CLI / App',
+      desc: 'Create Codex config.toml and auth.json for OpenAI-compatible responses through Juxy.',
+      icon: 'solar:magic-stick-2-line-duotone',
+      tone: 'border-blue-100 bg-blue-50 text-blue-600',
+    },
+  ];
+
+  return (
+    <Card className="rounded-2xl border-slate-200" styles={{ body: { padding: 20 } }}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <Icon icon="solar:book-bookmark-line-duotone" className="text-lg text-blue-600" />
+            <span className="text-base font-bold text-slate-800">CLI / App Configuration Guides</span>
+          </div>
+          <p className="mb-0 mt-1 text-xs text-slate-500">Open a ready-to-copy setup guide for your local coding tools.</p>
+        </div>
+        <Tag className="m-0 rounded-full border-blue-200 bg-blue-50 px-3 py-1 font-semibold text-blue-700">Guides</Tag>
+      </div>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        {guides.map((guide) => (
+          <button
+            key={guide.key}
+            type="button"
+            onClick={() => onOpenCli(guide.key)}
+            className="group flex w-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-blue-200 hover:bg-slate-50"
+          >
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${guide.tone}`}>
+              <Icon icon={guide.icon} className="text-2xl" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-slate-800">{guide.title}</span>
+              <span className="mt-1 block text-xs leading-relaxed text-slate-500">{guide.desc}</span>
+            </span>
+            <Icon icon="solar:eye-line-duotone" className="mt-1 text-lg text-slate-400 transition-colors group-hover:text-blue-600" />
+          </button>
         ))}
       </div>
     </Card>
@@ -193,6 +245,8 @@ export default function Docs() {
   const [modelsError, setModelsError] = useState('');
   const [modelsSearch, setModelsSearch] = useState('');
   const [modelsList, setModelsList] = useState([]);
+
+  const [cliOpen, setCliOpen] = useState(null);
 
   const [statsOpen, setStatsOpen] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -236,6 +290,82 @@ export default function Docs() {
         models: groups[family].sort((a, b) => String(a.id || '').localeCompare(String(b.id || ''))),
       }));
   }, [filteredModels]);
+
+  const cliConfigs = useMemo(() => ({
+    claude: {
+      title: 'Claude Code Setup',
+      icon: 'solar:stars-line-duotone',
+      desc: 'Use Juxy as Claude-compatible gateway for Claude Code. Paste this config into ~/.claude/settings.json and replace YOUR_JUXY_API_KEY with your sk-... key.',
+      settingsPath: '~/.claude/settings.json  |  Windows: %USERPROFILE%\\.claude\\settings.json',
+      settingsJson: JSON.stringify({
+        env: {
+          ANTHROPIC_AUTH_TOKEN: 'YOUR_JUXY_API_KEY',
+          ANTHROPIC_BASE_URL: `${baseUrl}/v1`,
+          ANTHROPIC_DEFAULT_HAIKU_MODEL: 'claude-haiku-4.5',
+          ANTHROPIC_DEFAULT_OPUS_MODEL: 'claude-opus-4.8',
+          ANTHROPIC_DEFAULT_SONNET_MODEL: 'claude-sonnet-4.6',
+          ANTHROPIC_DEFAULT_FABLE_MODEL: 'claude-fable-5',
+        },
+        permissions: {
+          defaultMode: 'bypassPermissions',
+          skipDangerousModePermissionPrompt: true,
+        },
+        model: 'opus',
+        availableModels: [
+          'claude-opus-4.8',
+          'claude-sonnet-4.6',
+          'claude-fable-5',
+          'claude-haiku-4.5',
+        ],
+        fallbackModels: [
+          'claude-sonnet-4.6',
+          'claude-haiku-4.5',
+        ],
+        theme: 'dark',
+      }, null, 2),
+      modelMap: [
+        ['Claude Opus', 'claude-opus-4.8'],
+        ['Claude Sonnet', 'claude-sonnet-4.6'],
+        ['Claude Fable', 'claude-fable-5'],
+        ['Claude Haiku', 'claude-haiku-4.5'],
+      ],
+      commands: [
+        `export ANTHROPIC_BASE_URL="${baseUrl}/"`,
+        'export ANTHROPIC_AUTH_TOKEN="YOUR_JUXY_API_KEY"',
+      ],
+      powershell: [
+        `$env:ANTHROPIC_BASE_URL="${baseUrl}/"`,
+        '$env:ANTHROPIC_AUTH_TOKEN="YOUR_JUXY_API_KEY"',
+      ],
+    },
+    openai: {
+      title: 'Codex CLI Setup',
+      icon: 'solar:magic-stick-2-line-duotone',
+      desc: 'Use Juxy as an OpenAI-compatible gateway for Codex CLI. Create both files below and replace YOUR_JUXY_API_KEY with your sk-... key.',
+      configPath: '~/.codex/config.toml',
+      authPath: '~/.codex/auth.json',
+      configToml: `# Juxy Configuration for Codex CLI
+model = "gpt-5.5"
+model_provider = "juxy"
+
+[model_providers.juxy]
+name = "Juxy"
+base_url = "${baseUrl}/v1"
+wire_api = "responses"
+
+[agents.subagent]
+model = "gpt-5.5"`,
+      authJson: JSON.stringify({
+        auth_mode: 'apikey',
+        OPENAI_API_KEY: 'YOUR_JUXY_API_KEY',
+      }, null, 2),
+      modelMap: [
+        ['Main model', 'gpt-5.5'],
+        ['Provider', 'juxy'],
+        ['Wire API', 'responses'],
+      ],
+    },
+  }), [baseUrl]);
 
   const statsSummary = useMemo(() => ({
     successCount: statsMeta.successRequests,
@@ -329,8 +459,132 @@ export default function Docs() {
   };
 
   return (
-    <div className="w-full space-y-6">
+    <div className="flex w-full flex-col gap-7">
+      <CliGuideSection onOpenCli={setCliOpen} />
+
       <ApiSection baseUrl={baseUrl} onOpenModels={openModelsModal} onOpenStats={openStatsModal} />
+
+      <Modal
+        title={
+          cliOpen && (
+            <div className="flex items-center gap-2">
+              <Icon icon={cliConfigs[cliOpen]?.icon} className="text-lg text-slate-700" />
+              <span className="font-bold text-slate-800">{cliConfigs[cliOpen]?.title}</span>
+            </div>
+          )
+        }
+        open={Boolean(cliOpen)}
+        onCancel={() => setCliOpen(null)}
+        footer={null}
+        width={680}
+        centered
+        styles={{ body: { maxHeight: '68vh', overflowY: 'auto', paddingTop: 12 } }}
+      >
+        {cliOpen && (
+          <div className="space-y-3">
+            <div className="rounded-2xl border border-blue-100 bg-blue-50 p-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-600">
+                  <Icon icon="solar:info-circle-line-duotone" className="text-xl" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-bold text-slate-800">CLI setup guide</div>
+                  <p className="m-0 mt-1 text-xs leading-relaxed text-slate-500">{cliConfigs[cliOpen]?.desc}</p>
+                  {cliConfigs[cliOpen]?.modelMap && (
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      {cliConfigs[cliOpen].modelMap.map(([label, model]) => (
+                        <div key={model} className="flex items-center justify-between gap-2 rounded-xl border border-blue-100 bg-white px-3 py-2 text-xs">
+                          <span className="font-semibold text-slate-700">{label}</span>
+                          <Icon icon="solar:arrow-right-line-duotone" className="shrink-0 text-slate-400" />
+                          <code className="break-all font-mono text-blue-700">{model}</code>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {cliConfigs[cliOpen]?.settingsJson && (
+              <section className="rounded-2xl border border-slate-200 bg-white p-3">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
+                      <Icon icon="solar:document-text-line-duotone" className="text-lg text-orange-600" />
+                      Claude Code settings.json
+                    </div>
+                    <div className="mt-1 font-mono text-[11px] text-slate-400">{cliConfigs[cliOpen].settingsPath}</div>
+                  </div>
+                  <Button
+                    size="small"
+                    className="rounded-xl border-slate-200"
+                    icon={<Icon icon="solar:copy-line-duotone" />}
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(cliConfigs[cliOpen].settingsJson);
+                      message.success('Đã copy settings.json');
+                    }}
+                  >
+                    Copy
+                  </Button>
+                </div>
+                <pre className="m-0 max-h-[260px] overflow-auto rounded-xl bg-slate-950 p-3 text-[11px] leading-relaxed text-slate-100">{cliConfigs[cliOpen].settingsJson}</pre>
+              </section>
+            )}
+
+            {cliConfigs[cliOpen]?.configToml && (
+              <section className="rounded-2xl border border-slate-200 bg-white p-3">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
+                      <Icon icon="solar:document-text-line-duotone" className="text-lg text-blue-600" />
+                      Codex config.toml
+                    </div>
+                    <div className="mt-1 font-mono text-[11px] text-slate-400">{cliConfigs[cliOpen].configPath}</div>
+                  </div>
+                  <Button
+                    size="small"
+                    className="rounded-xl border-slate-200"
+                    icon={<Icon icon="solar:copy-line-duotone" />}
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(cliConfigs[cliOpen].configToml);
+                      message.success('Đã copy config.toml');
+                    }}
+                  >
+                    Copy
+                  </Button>
+                </div>
+                <pre className="m-0 max-h-[220px] overflow-auto rounded-xl bg-slate-950 p-3 text-[11px] leading-relaxed text-slate-100">{cliConfigs[cliOpen].configToml}</pre>
+              </section>
+            )}
+
+            {cliConfigs[cliOpen]?.authJson && (
+              <section className="rounded-2xl border border-slate-200 bg-white p-3">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
+                      <Icon icon="solar:key-minimalistic-line-duotone" className="text-lg text-emerald-600" />
+                      Codex auth.json
+                    </div>
+                    <div className="mt-1 font-mono text-[11px] text-slate-400">{cliConfigs[cliOpen].authPath}</div>
+                  </div>
+                  <Button
+                    size="small"
+                    className="rounded-xl border-slate-200"
+                    icon={<Icon icon="solar:copy-line-duotone" />}
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(cliConfigs[cliOpen].authJson);
+                      message.success('Đã copy auth.json');
+                    }}
+                  >
+                    Copy
+                  </Button>
+                </div>
+                <pre className="m-0 max-h-[160px] overflow-auto rounded-xl bg-slate-950 p-3 text-[11px] leading-relaxed text-slate-100">{cliConfigs[cliOpen].authJson}</pre>
+              </section>
+            )}
+          </div>
+        )}
+      </Modal>
 
       <Modal
         title={
@@ -350,7 +604,7 @@ export default function Docs() {
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <div className="flex items-center gap-2 text-slate-800">
-                  <Icon icon="solar:server-square-cloud-line-duotone" className="text-base text-slate-600" />
+                  <Icon icon="solar:server-square-line-duotone" className="text-base text-slate-600" />
                   <span className="font-semibold">GET {baseUrl}/v1/models</span>
                 </div>
               </div>
@@ -378,7 +632,17 @@ export default function Docs() {
             />
           </div>
 
-          {modelsError && <Alert type="error" showIcon className="rounded-2xl" message="Không tải được models" description={modelsError} />}
+          {modelsError && (
+            <div className="rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">
+              <div className="flex items-start gap-2">
+                <Icon icon="solar:danger-circle-line-duotone" className="mt-0.5 text-lg text-rose-600" />
+                <div>
+                  <div className="font-bold">Không tải được models</div>
+                  <div className="mt-1 text-xs leading-relaxed">{modelsError}</div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {modelsLoading ? (
             <div className="flex h-56 items-center justify-center rounded-2xl border border-slate-200 bg-white">
@@ -475,7 +739,17 @@ export default function Docs() {
             </div>
           </div>
 
-          {statsError && <Alert type="error" showIcon className="rounded-2xl" message="Không tải được thống kê dịch vụ" description={statsError} />}
+          {statsError && (
+            <div className="rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">
+              <div className="flex items-start gap-2">
+                <Icon icon="solar:danger-circle-line-duotone" className="mt-0.5 text-lg text-rose-600" />
+                <div>
+                  <div className="font-bold">Không tải được thống kê dịch vụ</div>
+                  <div className="mt-1 text-xs leading-relaxed">{statsError}</div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {statsLoading ? (
             <div className="flex h-56 items-center justify-center rounded-2xl border border-slate-200 bg-white">
@@ -490,7 +764,7 @@ export default function Docs() {
                 <MetricCard icon="solar:widget-3-line-duotone" label="Version" value={statsMeta.version} tone="slate" />
                 <MetricCard icon="solar:users-group-rounded-line-duotone" label="Total Accounts" value={formatNumber(statsMeta.totalAccounts)} tone="slate" />
                 <MetricCard icon="solar:shield-check-line-duotone" label="Available" value={formatNumber(statsMeta.availableAccounts)} tone="emerald" />
-                <MetricCard icon="solar:server-square-cloud-line-duotone" label="Total Requests" value={formatNumber(statsSummary.totalRequests)} tone="blue" />
+                <MetricCard icon="solar:server-square-line-duotone" label="Total Requests" value={formatNumber(statsSummary.totalRequests)} tone="blue" />
                 <MetricCard icon="solar:check-circle-line-duotone" label="Successful" value={formatNumber(statsSummary.successCount)} tone="emerald" />
                 <MetricCard icon="solar:danger-triangle-line-duotone" label="Failed" value={formatNumber(statsSummary.errorCount)} tone="rose" />
                 <MetricCard icon="solar:database-line-duotone" label="Total Tokens" value={formatCompactNumber(statsMeta.totalTokens)} tone="slate" />

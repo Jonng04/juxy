@@ -6,12 +6,11 @@ from typing import Optional
 import httpx
 
 from core.database import load_proxy_providers, save_proxy_providers, load_accounts, save_accounts
-from core.settings import settings
 from core.env import get_required_bool_env
 
 IP_CHECK_URLS = [
     "https://ipwho.is/",
-    "https://api.ipify.o    rg?format=json",
+    "https://api.ipify.org?format=json",
     "https://ifconfig.me/ip",
 ]
 
@@ -72,7 +71,7 @@ def build_client_kwargs(timeout=30.0, proxy_url: str = "") -> dict:
 
 
 def build_default_client_kwargs(timeout=30.0) -> dict:
-    return build_client_kwargs(timeout=timeout, proxy_url=settings.get("proxyURL"))
+    return build_client_kwargs(timeout=timeout)
 
 
 async def build_account_client_kwargs(account: dict, timeout=30.0) -> dict:
@@ -229,10 +228,9 @@ async def get_account_proxy_url(account: dict) -> str:
             _update_account(account)
             return provider.get("proxyURL")
 
-    fallback_proxy = _clean_proxy_url(settings.get("proxyURL"))
-    account["currentProxyURL"] = fallback_proxy
+    account["currentProxyURL"] = ""
     _update_account(account)
-    return fallback_proxy
+    return ""
 
 
 async def sync_due_rotations() -> int:

@@ -1,4 +1,4 @@
-﻿import secrets
+import secrets
 import datetime
 import uuid
 
@@ -34,6 +34,8 @@ async def create_api_key(request: Request):
         "usedTokens": 0,
         "expiresAt": data.get("expiresAt"),
         "routingGroup": data.get("routingGroup") or "default",
+        "dailyTokenLimit": data.get("dailyTokenLimit"),
+        "allowedModels": data.get("allowedModels") or [],
     }
     api_keys = load_api_keys()
     api_keys.append(new_key)
@@ -62,6 +64,10 @@ async def update_api_key(key_id: str, request: Request):
         key_obj["expiresAt"] = data["expiresAt"]
     if "routingGroup" in data:
         key_obj["routingGroup"] = data["routingGroup"] or "default"
+    if "dailyTokenLimit" in data:
+        key_obj["dailyTokenLimit"] = data["dailyTokenLimit"]
+    if "allowedModels" in data:
+        key_obj["allowedModels"] = data["allowedModels"] or []
     save_api_keys(api_keys)
     return {"success": True, "api_key": key_obj}
 

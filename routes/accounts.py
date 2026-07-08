@@ -153,7 +153,14 @@ async def check_account_credit(account_id: str):
         return JSONResponse(status_code=404, content={"success": False, "error": "Account not found"})
 
     provider_cls = ProviderFactory.get_provider(account.get("provider", "kiro"))
-    return await provider_cls.check_credit(account)
+    result = await provider_cls.check_credit(account)
+    if result.get("success"):
+        account["quotaCooldownUntil"] = 0
+        if "lastError" in account and "Tạm ngưng" in account["lastError"]:
+            account["lastError"] = ""
+        # The provider usually saves account itself, but just to be sure
+        _persist_account(account)
+    return result
 
 
 @router.post("/accounts/{account_id}/reset-usage")

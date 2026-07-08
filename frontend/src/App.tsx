@@ -15,6 +15,7 @@ import Models from './pages/Models';
 import Logs from './pages/Logs';
 import ProxyProviders from './pages/ProxyProviders';
 import Login from './pages/Login';
+import SystemUpdate from './pages/SystemUpdate';
 
 import { useAccountStore } from './lib/stores/useAccountStore';
 import { useApiKeyStore } from './lib/stores/useApiKeyStore';
@@ -61,12 +62,13 @@ export default function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/accounts/*" element={<Accounts />} />
-              <Route path="/models" element={<Models />} />
+              <Route path="/models/*" element={<Models />} />
               <Route path="/apikeys" element={<ApiKeys />} />
               <Route path="/proxy-providers" element={<ProxyProviders />} />
               <Route path="/docs" element={<Docs />} />
               <Route path="/logs" element={<Logs />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/system/update" element={<SystemUpdate />} />
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>

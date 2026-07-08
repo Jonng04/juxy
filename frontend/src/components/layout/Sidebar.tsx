@@ -9,13 +9,14 @@ export interface SidebarProps {
 export default function Sidebar({ mobileOpen, onMobileToggle }: SidebarProps) {
   const menuItems = [
     { href: '/dashboard', label: 'Dashboard', icon: 'solar:chart-square-line-duotone' },
-    { href: '/accounts', label: 'Tài khoản', icon: 'solar:users-group-two-rounded-bold-duotone' },
-    { href: '/models', label: 'Models Cấu hình', icon: 'solar:cpu-bolt-bold-duotone' },
-    { href: '/apikeys', label: 'API Keys', icon: 'solar:key-minimalistic-bold-duotone' },
-    { href: '/proxy-providers', label: 'Proxy Providers', icon: 'solar:shield-network-bold-duotone' },
-    { href: '/docs', label: 'Tài liệu & Kết nối', icon: 'solar:code-file-bold-duotone' },
-    { href: '/logs', label: 'Logs', icon: 'solar:clipboard-list-bold-duotone' },
-    { href: '/settings', label: 'Cài đặt hệ thống', icon: 'solar:settings-bold-duotone' },
+    { href: '/accounts', label: 'Tài khoản', icon: 'solar:users-group-two-rounded-line-duotone' },
+    { href: '/models', label: 'Models Cấu hình', icon: 'solar:cpu-bolt-line-duotone' },
+    { href: '/apikeys', label: 'API Keys', icon: 'solar:key-minimalistic-line-duotone' },
+    { href: '/proxy-providers', label: 'Proxy Providers', icon: 'solar:shield-network-line-duotone' },
+    { href: '/docs', label: 'Tài liệu & Kết nối', icon: 'solar:code-file-line-duotone' },
+    { href: '/logs', label: 'Logs', icon: 'solar:clipboard-list-line-duotone' },
+    { href: '/system/update', label: 'Cập nhật', icon: 'solar:download-square-line-duotone' },
+    { href: '/settings', label: 'Cài đặt hệ thống', icon: 'solar:settings-line-duotone' },
   ];
 
   return (
@@ -82,7 +83,7 @@ export default function Sidebar({ mobileOpen, onMobileToggle }: SidebarProps) {
              }}
              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold text-sm rounded-xl transition-colors"
            >
-             <Icon icon="solar:logout-2-bold-duotone" className="text-lg" />
+             <Icon icon="solar:logout-2-line-duotone" className="text-lg" />
              Đăng xuất
            </button>
         </div>

@@ -3,6 +3,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from core.database import load_usage_stats, save_usage_stats
 from core.settings import settings, save_settings
+from services.telegram_notification_service import send_telegram_notification
 
 router = APIRouter()
 
@@ -48,18 +49,25 @@ async def get_settings():
 async def update_settings(req: Request):
     data = await req.json()
     allowed = {
-        "host", "port",
-        "proxyURL", "requestTimeout", "maxRetries",
-        "logMaxEntries", "logRetentionDays",
-        "autoRefreshInterval", "autoCheckIntervalMinutes",
+        "autoCheckIntervalMinutes",
         "codexUsageRefreshEnabled", "codexUsageRefreshIntervalSeconds",
         "codexUsageFetchTimeoutSeconds", "codexUsageFetchMaxRetries",
-        "allowOverUsage", "preferredKiroEndpoint", "endpointFallbackEnabled",
-        "thinkingSuffix", "thinkingOutputFormat",
         "requireApiKey",
+        "telegramNotificationsEnabled", "telegramBotToken", "telegramChatId",
+        "telegramNotifyErrors", "telegramNotifyQuota",
     }
     for key in allowed:
         if key in data:
             settings[key] = data[key]
     save_settings(settings)
     return {"success": True, "settings": settings}
+
+
+@router.post("/api/settings/telegram/test")
+async def test_telegram_settings():
+    ok, msg = await send_telegram_notification(
+        "<b>Kiro Pool</b>\nThông báo Telegram đã được cấu hình thành công.",
+        force=True,
+    )
+    status_code = 200 if ok else 400
+    return JSONResponse(status_code=status_code, content={"success": ok, "message": msg, "error": None if ok else msg})

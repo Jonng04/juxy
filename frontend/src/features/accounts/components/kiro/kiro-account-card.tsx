@@ -9,8 +9,11 @@ const { Text } = Typography;
 function badgeClassForStatus(account: KiroAccount) {
   const isDisabled = account.enabled === false;
   const isBanned = account.banStatus && account.banStatus !== 'ACTIVE';
+  const now = new Date().getTime();
+  const isCooldown = (account.quotaCooldownUntil || 0) * 1000 > now;
   if (isDisabled) return { text: 'Disabled', className: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400' };
   if (isBanned) return { text: account.banStatus || 'Banned', className: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500' };
+  if (isCooldown) return { text: 'Cooldown', className: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' };
   return { text: 'Active', className: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' };
 }
 

@@ -37,7 +37,6 @@ async def auto_check_accounts_loop():
 
 
 async def codex_usage_refresh_loop():
-    # Similar to codex-lb: refresh one Codex account per slice in round-robin.
     await asyncio.sleep(8)
     next_index = 0
     while True:

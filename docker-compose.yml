@@ -1,4 +1,4 @@
-﻿services:
+services:
   backend:
     build:
       context: .
@@ -11,7 +11,9 @@
       ENV: production
       DB_FILE: /data/pool.db
     volumes:
-      - kiro_pool_data:/data
+      - .:/app
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
     ports:
       - "127.0.0.1:5000:5000"
 
@@ -28,5 +30,3 @@
     ports:
       - "127.0.0.1:8080:80"
 
-volumes:
-  kiro_pool_data:

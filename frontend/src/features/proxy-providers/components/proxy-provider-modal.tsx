@@ -41,7 +41,7 @@ export function ProxyProviderModal({
       <div className="mt-4 max-h-[70vh] overflow-y-auto pr-2 scrollbar-hide">
         <Form form={form} layout="vertical" onFinish={onSave} className="space-y-4">
           <div className="mb-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 flex gap-2 items-start">
-            <Icon icon="solar:info-circle-bold-duotone" className="text-emerald-500 text-[18px] shrink-0 mt-0.5" />
+            <Icon icon="solar:info-circle-line-duotone" className="text-emerald-500 text-[18px] shrink-0 mt-0.5" />
             <span className="text-xs font-medium text-emerald-800 pt-0.5">Nhập 1 proxy hoặc nhiều proxy, mỗi dòng một proxy. Nếu không đặt tên, hệ thống tự đặt Proxy 1, Proxy 2, Proxy 3...</span>
           </div>
 
