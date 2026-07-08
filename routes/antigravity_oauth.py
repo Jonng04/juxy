@@ -298,6 +298,38 @@ async def start_oauth():
         "expires_in_seconds": 900
     }
 
+@router.post("/manual-callback")
+async def manual_callback(req: Request):
+    try:
+        data = await req.json()
+        callback_url = (data.get("callback_url") or data.get("url") or "").strip()
+        if not callback_url:
+            return JSONResponse(status_code=400, content={"status": "error", "error_message": "Thiếu callback URL"})
+
+        parsed = urlparse(callback_url)
+        params = parse_qs(parsed.query)
+        code = params.get("code", [None])[0]
+        state = params.get("state", [None])[0]
+        error = params.get("error", [None])[0]
+
+        if error:
+            return JSONResponse(status_code=400, content={"status": "error", "error_message": f"OAuth error: {error}"})
+        if not code or not state:
+            return JSONResponse(status_code=400, content={"status": "error", "error_message": "Callback URL thiếu code hoặc state"})
+
+        flow = await _store.get_by_state(state)
+        if not flow:
+            return JSONResponse(status_code=404, content={"status": "error", "error_message": "Không tìm thấy phiên đăng nhập hoặc phiên đã hết hạn"})
+
+        await _exchange_code(flow, code)
+        if _store._callback_server:
+            await _store._callback_server.stop()
+            _store._callback_server = None
+        return {"status": "success"}
+    except Exception as exc:
+        logger.error("Manual Antigravity callback failed: %s", exc)
+        return JSONResponse(status_code=500, content={"status": "error", "error_message": str(exc)})
+
 @router.get("/status")
 async def get_oauth_status(flowId: str = Query(..., alias="flowId")):
     status_data = await _store.get_flow_status(flowId)

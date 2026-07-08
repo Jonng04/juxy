@@ -41,6 +41,7 @@ async def check_key(req: Request):
         total_input_tokens = 0
         total_output_tokens = 0
         
+        matched_logs = []
         for log in usage_stats:
             if log.get("userId") == user_id:
                 total_requests += 1
@@ -69,17 +70,19 @@ async def check_key(req: Request):
                 models_stats[model]["input_tokens"] += inp
                 models_stats[model]["output_tokens"] += out
                 
-                if len(logs) < 20:
-                    logs.append({
-                        "timestamp": log.get("time", ""),
-                        "model": model,
-                        "status": status,
-                        "duration": log.get("duration", 0),
-                        "input": inp,
-                        "output": out,
-                        "ip": log.get("ip", ""),
-                        "error": log.get("error", "") if status == "error" else ""
-                    })
+                matched_logs.append({
+                    "timestamp": log.get("time", ""),
+                    "model": model,
+                    "status": status,
+                    "duration": log.get("duration", 0),
+                    "input": inp,
+                    "output": out,
+                    "ip": log.get("ip", ""),
+                    "error": log.get("error", "") if status == "error" else ""
+                })
+
+        matched_logs.sort(key=lambda item: item.get("timestamp") or "", reverse=True)
+        logs = matched_logs[:200]
         
         # Format for response
         stats_list = []

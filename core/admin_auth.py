@@ -1,4 +1,4 @@
-﻿import os
+import os
 import secrets
 
 from fastapi import Request
@@ -31,6 +31,8 @@ def is_public_path(path: str, method: str) -> bool:
         or path.startswith("/codex/oauth/")
         or path.startswith("/antigravity/oauth/")
         or path == "/api/admin/login"
+        or path == "/api/public/check-key"
+        or path == "/check"
         or path == "/"
         or method == "OPTIONS"
     )

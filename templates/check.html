@@ -326,8 +326,10 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="logs-pagination" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3 text-xs text-slate-500">
+                        <!-- pagination injected -->
+                    </div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -345,8 +347,9 @@
         let currentLogsData = [];
         let currentStatusFilter = 'all';
         let currentModelFilter = 'all';
+        let currentLogsPage = 1;
+        const logsPageSize = 10;
 
-        // Custom Dropdown Logic
         function setupDropdown(id, onChange) {
             const el = document.getElementById(id);
             const trigger = document.getElementById(`${id}-trigger`);
@@ -379,11 +382,13 @@
 
         setupDropdown('cdd-status', (val) => {
             currentStatusFilter = val;
+            currentLogsPage = 1;
             renderLogsTable();
         });
 
         setupDropdown('cdd-model', (val) => {
             currentModelFilter = val;
+            currentLogsPage = 1;
             renderLogsTable();
         });
 
@@ -597,6 +602,7 @@
 
             // Setup models filter options
             currentLogsData = data.logs || [];
+            currentLogsPage = 1;
             const uniqueModels = [...new Set(currentLogsData.map(l => l.model).filter(Boolean))].sort();
             
             const modelPanel = document.getElementById('cdd-model-panel');
@@ -628,20 +634,28 @@
 
         function renderLogsTable() {
             const tbLogs = document.getElementById('table-logs');
+            const pagination = document.getElementById('logs-pagination');
             tbLogs.innerHTML = '';
 
-            const filteredLogs = currentLogsData.filter(l => {
-                const ok = l.status === 'success' || l.status === 'completed' || !l.error;
-                if (currentStatusFilter === 'success' && !ok) return false;
-                if (currentStatusFilter === 'error' && ok) return false;
-                if (currentModelFilter !== 'all' && l.model !== currentModelFilter) return false;
-                return true;
-            });
+            const filteredLogs = currentLogsData
+                .filter(l => {
+                    const ok = l.status === 'success' || l.status === 'completed' || !l.error;
+                    if (currentStatusFilter === 'success' && !ok) return false;
+                    if (currentStatusFilter === 'error' && ok) return false;
+                    if (currentModelFilter !== 'all' && l.model !== currentModelFilter) return false;
+                    return true;
+                })
+                .sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
 
-            if(!filteredLogs.length) {
+            const totalPages = Math.max(1, Math.ceil(filteredLogs.length / logsPageSize));
+            currentLogsPage = Math.min(Math.max(1, currentLogsPage), totalPages);
+            const start = (currentLogsPage - 1) * logsPageSize;
+            const pageLogs = filteredLogs.slice(start, start + logsPageSize);
+
+            if(!pageLogs.length) {
                 tbLogs.innerHTML = '<tr><td colspan="6" class="p-5 text-center text-slate-400 text-sm">Không tìm thấy kết quả phù hợp</td></tr>';
             } else {
-                filteredLogs.forEach(l => {
+                pageLogs.forEach(l => {
                     const ok = l.status === 'success' || l.status === 'completed' || !l.error;
                     const stBadge = ok 
                         ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 font-bold text-[10px] uppercase border border-emerald-100">OK</span>`
@@ -671,6 +685,26 @@
                     `;
                 });
             }
+
+            if (!pagination) return;
+            const from = filteredLogs.length ? start + 1 : 0;
+            const to = Math.min(start + logsPageSize, filteredLogs.length);
+            pagination.innerHTML = `
+                <div>Hiển thị <span class="font-bold text-slate-700">${from}-${to}</span> / <span class="font-bold text-slate-700">${filteredLogs.length}</span> logs</div>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-page="prev" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40" ${currentLogsPage <= 1 ? 'disabled' : ''}>Trước</button>
+                    <span class="font-mono font-bold text-slate-600">${currentLogsPage}/${totalPages}</span>
+                    <button type="button" data-page="next" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40" ${currentLogsPage >= totalPages ? 'disabled' : ''}>Sau</button>
+                </div>
+            `;
+            pagination.querySelector('[data-page="prev"]')?.addEventListener('click', () => {
+                currentLogsPage = Math.max(1, currentLogsPage - 1);
+                renderLogsTable();
+            });
+            pagination.querySelector('[data-page="next"]')?.addEventListener('click', () => {
+                currentLogsPage = Math.min(totalPages, currentLogsPage + 1);
+                renderLogsTable();
+            });
         }
     </script>
 </body>

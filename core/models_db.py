@@ -54,14 +54,15 @@ def merge_catalog_models(live_models: list, custom_models: list) -> list:
     merged = []
     seen_ids = set()
 
-    for model in live_models:
+    # Custom routes must win so public aliases can override live model IDs.
+    for model in custom_models:
         model_id = model.get("id")
         if not model_id or model_id in seen_ids:
             continue
         seen_ids.add(model_id)
         merged.append(model)
 
-    for model in custom_models:
+    for model in live_models:
         model_id = model.get("id")
         if not model_id or model_id in seen_ids:
             continue

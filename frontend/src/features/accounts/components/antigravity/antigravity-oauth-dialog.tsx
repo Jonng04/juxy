@@ -14,6 +14,7 @@ export default function AntigravityOAuthDialog({ open, onClose, onSuccess }: Ant
   const [authUrl, setAuthUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [status, setStatus] = useState<'idle' | 'pending' | 'success' | 'error'>('idle');
+  const [manualCallbackUrl, setManualCallbackUrl] = useState('');
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const successHandledRef = useRef(false);
 
@@ -49,6 +50,7 @@ export default function AntigravityOAuthDialog({ open, onClose, onSuccess }: Ant
   const handleStart = useCallback(async () => {
     setLoading(true);
     setErrorMsg('');
+    setManualCallbackUrl('');
     try {
       const res = await fetch(`${API_URL}/antigravity/oauth/start`, {
         method: 'POST',
@@ -67,6 +69,36 @@ export default function AntigravityOAuthDialog({ open, onClose, onSuccess }: Ant
     }
   }, [startPolling]);
 
+  const handleManualCallback = async () => {
+    const callbackUrl = manualCallbackUrl.trim();
+    if (!callbackUrl) {
+      setErrorMsg('Vui lòng dán callback URL sau khi Google redirect.');
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const res = await fetch(`${API_URL}/antigravity/oauth/manual-callback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ callback_url: callbackUrl }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'success') {
+        throw new Error(data.error_message || 'Callback URL không hợp lệ');
+      }
+      clearPoll();
+      setStatus('success');
+      onSuccess();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Không thể xử lý callback URL');
+      setStatus('error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => () => clearPoll(), []);
 
   useEffect(() => {
@@ -74,6 +106,7 @@ export default function AntigravityOAuthDialog({ open, onClose, onSuccess }: Ant
       setAuthUrl(null);
       setErrorMsg('');
       setStatus('idle');
+      setManualCallbackUrl('');
       successHandledRef.current = false;
       handleStart();
     } else {
@@ -139,6 +172,29 @@ export default function AntigravityOAuthDialog({ open, onClose, onSuccess }: Ant
                 </button>
               </div>
             )}
+
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-3 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <Icon icon="solar:link-circle-line-duotone" className="text-lg text-slate-500" />
+                Dán callback URL thủ công nếu trình duyệt không tự nhận
+              </div>
+              <textarea
+                value={manualCallbackUrl}
+                onChange={(event) => setManualCallbackUrl(event.target.value)}
+                placeholder="Dán URL bắt đầu bằng http://localhost:51121/oauth-callback?..."
+                className="min-h-20 w-full resize-none rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs text-slate-700 outline-none transition-colors focus:border-blue-300"
+              />
+              {errorMsg && <div className="text-xs font-medium text-rose-500">{errorMsg}</div>}
+              <button
+                type="button"
+                onClick={handleManualCallback}
+                disabled={loading || !manualCallbackUrl.trim()}
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Icon icon={loading ? 'svg-spinners:180-ring' : 'solar:check-read-linear'} />
+                Xác nhận callback URL
+              </button>
+            </div>
           </div>
         )}
 
